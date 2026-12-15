@@ -21,6 +21,7 @@ The [rail release workflow](.github/workflows/rail-release.yml) builds and valid
 
 - [Tren Navideño Boyacá](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/releases/download/navidad-2026/navidad-boyaca.gtfs.zip): Paipa–Duitama–Sogamoso, 12–30 December 2026, excluding 24 December.
 - [Tren de la Navidad Bogotá](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/releases/download/navidad-2026/navidad-bogota.gtfs.zip): Gran Estación–Usaquén–La Caro, 27 November 2026–10 January 2027, excluding 24 and 31 December and 1 January.
+- [Tren de la Vida y la Esperanza](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/releases/download/pazdelrio-navidad-2026/pazdelrio-navidad.gtfs.zip): three ticketed Christmas round trips from Nazareth, Nobsa, via Corrales and Paz de Río through 10 January 2027. [Sources and geometry](feeds/pazdelrio/).
 
 COOPSERCOL is a research candidate. Infrastructure, permits, operation evidence, and actual passenger stops must be distinguished. First candidate: Barrancabermeja–Puerto Berrío, subject to current service evidence. GTFS route_type=2.
 

@@ -1,0 +1,40 @@
+{
+  "operator_url": "https://www.pazdelrio.com.co/",
+  "ticket_url": "https://www.ticketsgyp.com/events/tren-de-la-vida-y-la-esperanza-boyaca-magica-navidad-sobre-rieles-2026-12-08-16-30-00-0500",
+  "end_date": "2027-01-10",
+  "closed_dates": ["2026-12-25", "2027-01-01"],
+  "stops": {
+    "nazareth": ["Estación Nazareth, Nobsa", 5.76463, -72.89201],
+    "corrales": ["Estación de Ferrocarril Corrales", 5.83333, -72.84189],
+    "paz-de-rio": ["Estación de Paz de Río", 5.9862837, -72.7466576]
+  },
+  "circuits": [
+    {
+      "id": "luz-de-boyaca",
+      "name": "Luz de Boyacá",
+      "start_date": "2026-12-08",
+      "weekdays": [0, 2, 3, 5, 6],
+      "departure": "19:45:00",
+      "return_arrival": "22:45:00",
+      "shape": "corrales"
+    },
+    {
+      "id": "circuito-completo",
+      "name": "Circuito completo",
+      "start_date": "2026-12-08",
+      "weekdays": [1, 4],
+      "departure": "16:30:00",
+      "return_arrival": "22:15:00",
+      "shape": "paz-de-rio"
+    },
+    {
+      "id": "se-ilumina-corrales",
+      "name": "Se ilumina Corrales",
+      "start_date": "2026-12-16",
+      "weekdays": [0, 2, 3, 5, 6],
+      "departure": "16:30:00",
+      "return_arrival": "19:15:00",
+      "shape": "corrales"
+    }
+  ]
+}
