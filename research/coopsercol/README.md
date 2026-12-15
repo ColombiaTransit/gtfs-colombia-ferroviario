@@ -20,3 +20,8 @@ The kilometer marks in stations.csv are prior research leads to verify with ANI/
 4. Construct candidate GTFS with route_type=2 and timepoint=0 for explicitly estimated times, after evidence review. School-only trains excluded unless publicly accessible.
 
 Sources indexed in ../sources.csv.
+
+## Corridor analysis
+The workflow now matches UPIT and OSM station names and finds continuous OSM rail paths between named endpoints, separately for Grecia and Puerto Berrío. No straight-line gap repairs. The output includes all matched candidates, distance along path, distance to track, and UPIT median/p95 offsets for comparison. Ambiguous station candidates remain in the register for review. No GTFS is inferred merely from infrastructure.
+
+A July 2023 recorded journey identifies the Puerto Berrío boarding location near COOPSERCOL's offices, before the Puente Monumental, separate from Grecia: https://www.youtube.com/watch?v=jiNKX4Sy6xY . This is a useful geolocation lead, not verified coordinates. ANI's 2019 report states 117 km and a historical COP 19,000 fare for the long route: https://www.ani.gov.co/ar/w/en-colombia-cada-a%C3%B1o-cerca-de-670-mil-personas-usan-el-tren-como-medio-de-transporte . Rome2Rio currently lists 4h08m but is an aggregator, not primary evidence: https://www.rome2rio.com/es/s/Barrancabermeja/Puerto-Berr%C3%ADo .

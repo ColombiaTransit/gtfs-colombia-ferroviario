@@ -36,6 +36,18 @@ jobs:
           PY
       - name: Fetch complete UPIT layers
         run: python scripts/import_upit.py --out out/upit
+      - name: Install corridor analysis dependencies
+        run: pip install 'networkx>=3,<4' 'scipy>=1.12,<2' 'shapely>=2,<3'
+      - name: Match stations and reconstruct rail corridors
+        env:
+          OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
+        run: python scripts/analyze_corridor.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coopsercol-corridor-review
+          path: out/corridor/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

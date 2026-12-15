@@ -1,0 +1,158 @@
+"""Research-only station matching and continuous OSM rail paths.
+No station or track is treated as evidence of actual passenger operation.
+"""
+import argparse
+import csv
+import json
+import math
+import os
+import re
+import unicodedata
+from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+import networkx as nx
+from scipy.spatial import cKDTree
+from shapely.geometry import LineString, Point, shape, box
+from shapely.ops import transform, unary_union
+
+ROOT=Path(__file__).resolve().parents[1]
+BBOX=(6.40,-74.70,7.85,-73.45)
+# local metric approximation for a narrow corridor; research distances only
+SX=111320*math.cos(math.radians(7))
+SY=110574
+def xy(lon,lat,z=None): return (lon*SX,lat*SY)
+def norm(s): return " ".join(re.sub(r"[^a-z0-9 ]"," ",unicodedata.normalize("NFKD",str(s).lower()).encode("ascii","ignore").decode()).split())
+def clean(s): return re.sub(r"^(estacion|estacion ferrea|paradero|apeadero|ferrocarril) ","",norm(s))
+def match(a,b):
+    a,b=clean(a),clean(b)
+    if a==b: return 100
+    if len(a)>4 and (" "+a+" ") in (" "+b+" "): return 85
+    return 0
+def dump(p,v): p.write_text(json.dumps(v,ensure_ascii=False,indent=2),encoding="utf-8")
+def csvout(p,rows,fields):
+    with p.open("w",encoding="utf-8",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore");w.writeheader();w.writerows(rows)
+
+def overpass():
+    endpoint=os.environ.get("OVERPASS_URL","").strip().rstrip("/")
+    if not endpoint: raise SystemExit("OVERPASS_URL missing")
+    if not endpoint.endswith("/interpreter"): endpoint+="/interpreter"
+    b=",".join(map(str,BBOX))
+    q=f'''[out:json][timeout:240];(
+    way["railway"~"^(rail|light_rail|narrow_gauge)$"]({b});
+    nwr["railway"~"^(station|halt|stop|platform)$"]({b});
+    nwr["public_transport"~"^(station|stop_position|platform)$"]["train"="yes"]({b});
+    );out body geom;'''
+    req=Request(endpoint,data=urlencode({"data":q}).encode(),headers={"User-Agent":"ColombiaTransit-rail-research"})
+    try:
+        with urlopen(req,timeout=300) as r: return json.load(r)
+    except Exception as e: raise SystemExit("Overpass failed: "+type(e).__name__) from None
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--upit",type=Path,default=Path("out/upit"))
+    parser.add_argument("--out",type=Path,default=Path("out/corridor"))
+    parser.add_argument("--osm-json",type=Path)
+    args=parser.parse_args(); out=args.out;out.mkdir(parents=True,exist_ok=True)
+    station_features=json.loads((args.upit/"stations.geojson").read_text())["features"]
+    track_features=json.loads((args.upit/"tracks.geojson").read_text())["features"]
+    osm=json.loads(args.osm_json.read_text()) if args.osm_json else overpass()
+    dump(out/"osm_snapshot.json",osm)
+    south,west,north,east=BBOX
+    area=box(west,south,east,north)
+    candidates=[]; inventory=[]
+    for f in station_features:
+        p=f["properties"]; g=shape(f["geometry"])
+        if g.is_empty: continue
+        pt=g.representative_point()
+        labels=[str(v) for k,v in p.items() if isinstance(v,str) and re.search("nom|name|estaci",k,re.I)]
+        if not labels: labels=[str(v) for v in p.values() if isinstance(v,str)]
+        row={"source":"UPIT","id":str(f.get("id") or next((v for k,v in p.items() if k.lower() in ("objectid","fid")),len(inventory))),"names":" | ".join(labels),"lon":pt.x,"lat":pt.y}
+        inventory.append(row)
+        if area.covers(pt): candidates.append((row,labels))
+    csvout(out/"upit_station_inventory.csv",inventory,["source","id","names","lon","lat"])
+    graph=nx.Graph(); coords={}; rails=[]
+    for e in osm["elements"]:
+        tags=e.get("tags",{})
+        if e["type"]=="way" and tags.get("railway") in ("rail","light_rail","narrow_gauge"):
+            # Exclude non-running tracks, but retain yards as possible station access.
+            if tags.get("disused")=="yes" or tags.get("abandoned")=="yes": continue
+            nodes=e.get("nodes",[]); geom=e.get("geometry",[])
+            if len(nodes)!=len(geom): continue
+            points=[(p["lon"],p["lat"]) for p in geom]
+            coords.update(zip(nodes,points))
+            for a,b in zip(nodes,nodes[1:]):
+                weight=math.dist(xy(*coords[a]),xy(*coords[b]))
+                if weight>0: graph.add_edge(a,b,weight=weight*(1.4 if tags.get("service") else 1))
+            if len(points)>1: rails.append(LineString(points))
+        if tags.get("railway") in ("station","halt","stop","platform") or tags.get("train")=="yes":
+            labels=[tags[k] for k in ("name","official_name","alt_name","old_name","name:es") if tags.get(k)]
+            if not labels: continue
+            if "lon" in e: p=(e["lon"],e["lat"])
+            elif e.get("geometry"): 
+                points=[(x["lon"],x["lat"]) for x in e["geometry"]];p=LineString(points).centroid.coords[0] if len(points)>1 else points[0]
+            else: continue
+            candidates.append(({"source":"OSM","id":e["type"]+"/"+str(e["id"]),"names":" | ".join(labels),"lon":p[0],"lat":p[1]},labels))
+    if not graph: raise SystemExit("No rail graph returned")
+    nodes=list(graph); tree=cKDTree([xy(*coords[n]) for n in nodes])
+    refs=list(csv.DictReader((ROOT/"research/coopsercol/stations.csv").open()))
+    matches=[]; options={}
+    for ref in refs:
+        sid=ref["station_id"]; options[sid]=[]
+        for row,labels in candidates:
+            score=max([match(ref["name"],x) for x in labels] or [0])
+            if not score: continue
+            dist,idx=tree.query(xy(row["lon"],row["lat"]))
+            r={**row,"station_id":sid,"reference_name":ref["name"],"score":score,"track_distance_m":round(float(dist),1),"track_node":nodes[int(idx)]}
+            matches.append(r)
+            if dist<=400: options[sid].append(r)
+        options[sid].sort(key=lambda r:(-r["score"],r["track_distance_m"],r["source"]!="OSM"))
+        print("station",sid,"matches",len(options[sid]),"best",options[sid][0] if options[sid] else None)
+    csvout(out/"station_matches.csv",matches,["station_id","reference_name","source","id","names","lon","lat","score","track_distance_m","track_node"])
+    # Compare OSM paths with all UPIT lines within corridor, never connect disconnected components with fabricated straight edges.
+    official=[]
+    for f in track_features:
+        g=shape(f["geometry"])
+        if g.intersects(area): official.append(transform(xy,g.intersection(area)))
+    official_union=unary_union(official) if official else None
+    routes=[("R01-grecia","grecia"),("R01-puerto-berrio","puerto-berrio"),("R02","carare"),("R03","san-rafael")]
+    result=[]; features=[]; projected=[]
+    for rid,end in routes:
+        possible=[]
+        for a in options["barrancabermeja"][:5]:
+            for b in options[end][:5]:
+                try:
+                    path=nx.shortest_path(graph,a["track_node"],b["track_node"],weight="weight")
+                except nx.NetworkXNoPath: continue
+                if len(path)<2: continue
+                line=LineString([coords[n] for n in path]); metric=transform(xy,line)
+                if metric.length<1000: continue
+                rank=(200-a["score"]-b["score"],a["track_distance_m"]+b["track_distance_m"],metric.length)
+                possible.append((rank,a,b,line,metric))
+        if not possible:
+            result.append({"route_id":rid,"status":"unresolved","reason":"missing endpoint or no continuous OSM rail path"})
+            continue
+        _,a,b,line,metric=min(possible,key=lambda x:x[0])
+        sample=[metric.interpolate(d) for d in range(0,int(metric.length)+1,250)]
+        distances=sorted(p.distance(official_union) for p in sample) if official_union and not official_union.is_empty else []
+        r={"route_id":rid,"status":"geometry_candidate","length_km":round(metric.length/1000,3),
+           "origin":a["id"],"destination":b["id"],"upit_median_offset_m":round(distances[len(distances)//2],1) if distances else None,
+           "upit_p95_offset_m":round(distances[int(.95*(len(distances)-1))],1) if distances else None}
+        result.append(r)
+        features.append({"type":"Feature","properties":r,"geometry":{"type":"LineString","coordinates":list(line.coords)}})
+        for sid,opts in options.items():
+            for opt in opts:
+                p=Point(xy(opt["lon"],opt["lat"]))
+                offset=metric.distance(p)
+                if offset<=400:
+                    projected.append({"route_id":rid,"station_id":sid,"source":opt["source"],"id":opt["id"],"name":opt["names"],
+                                      "distance_along_km":round(metric.project(p)/1000,3),"offset_m":round(offset,1)})
+    csvout(out/"route_station_candidates.csv",sorted(projected,key=lambda r:(r["route_id"],r["distance_along_km"])),["route_id","station_id","source","id","name","distance_along_km","offset_m"])
+    dump(out/"route_shapes.geojson",{"type":"FeatureCollection","features":features})
+    dump(out/"summary.json",{"upit_station_count":len(inventory),"upit_track_count":len(track_features),"osm_graph_nodes":graph.number_of_nodes(),"osm_graph_edges":graph.number_of_edges(),"station_matches":len(matches),"routes":result,"attribution":"OpenStreetMap contributors (ODbL); UPIT"})
+    print((out/"summary.json").read_text())
+    print("Station candidates and routes are infrastructure evidence, not confirmed passenger services.")
+
+if __name__=="__main__": main()
