@@ -24,7 +24,7 @@ SX=111320*math.cos(math.radians(7))
 SY=110574
 def xy(lon,lat,z=None): return (lon*SX,lat*SY)
 def norm(s): return " ".join(re.sub(r"[^a-z0-9 ]"," ",unicodedata.normalize("NFKD",str(s).lower()).encode("ascii","ignore").decode()).split())
-def clean(s): return re.sub(r"^(estacion|estacion ferrea|paradero|apeadero|ferrocarril) ","",norm(s))
+def clean(s): return re.sub(r"^(estacion ferrea|estacion|paradero|apeadero|ferrocarril) ","",norm(s))
 def match(a,b):
     a,b=clean(a),clean(b)
     if a==b: return 100
@@ -67,8 +67,12 @@ def main():
         p=f["properties"]; g=shape(f["geometry"])
         if g.is_empty: continue
         pt=g.representative_point()
-        labels=[str(v) for k,v in p.items() if isinstance(v,str) and re.search("nom|name|estaci",k,re.I)]
-        if not labels: labels=[str(v) for v in p.values() if isinstance(v,str)]
+        labels=[str(v) for k,v in p.items() if isinstance(v,str) and re.search("nom|name|estaci",k,re.I)
+                and not re.search("mun|dep|correg|vered|centro|localidad|pobl|sector|region|territ",k,re.I)]
+        if not labels:
+            # A schema without an identifiable name is not safe to match against.
+            print("UPIT station name field missing:",list(p))
+        # Never use municipality/department as a station alias.
         row={"source":"UPIT","id":str(f.get("id") or next((v for k,v in p.items() if k.lower() in ("objectid","fid")),len(inventory))),"names":" | ".join(labels),"lon":pt.x,"lat":pt.y}
         inventory.append(row)
         if area.covers(pt): candidates.append((row,labels))
@@ -95,6 +99,15 @@ def main():
                 points=[(x["lon"],x["lat"]) for x in e["geometry"]];p=LineString(points).centroid.coords[0] if len(points)>1 else points[0]
             else: continue
             candidates.append(({"source":"OSM","id":e["type"]+"/"+str(e["id"]),"names":" | ".join(labels),"lon":p[0],"lat":p[1]},labels))
+    # Explicit geographic leads, NOT passenger boarding coordinates.
+    anchors=[
+        ("Puerto Berrío","OSM way 617596895 (historic station building)",-74.40094,6.48643),
+        ("San Rafael de Lebrija","OSM node 703523760 (town centre)",-73.5764,7.60744),
+        ("Cuatro Bocas","historical gazetteer station", -73.85389,6.97417),
+        ("La Vizcaína","historical gazetteer station",-73.85917,6.87750),
+    ]
+    for name,aid,lon,lat in anchors:
+        candidates.append(({"source":"REFERENCE_ANCHOR","id":aid,"names":name,"lon":lon,"lat":lat},[name]))
     if not graph: raise SystemExit("No rail graph returned")
     nodes=list(graph); tree=cKDTree([xy(*coords[n]) for n in nodes])
     refs=list(csv.DictReader((ROOT/"research/coopsercol/stations.csv").open()))
@@ -102,12 +115,15 @@ def main():
     for ref in refs:
         sid=ref["station_id"]; options[sid]=[]
         for row,labels in candidates:
-            score=max([match(ref["name"],x) for x in labels] or [0])
+            aliases={"san-rafael":["San Rafael"],"vizcaina":["Vizcaína"],"montoyas":["Montoyas"],
+                 "sogamoso":["Sogamoso"],"pullpapel":["Pulpapel"]}
+            score=max([match(n,x) for n in [ref["name"],*aliases.get(sid,[])] for x in labels] or [0])
+            if row["source"]=="REFERENCE_ANCHOR" and score: score=70
             if not score: continue
             dist,idx=tree.query(xy(row["lon"],row["lat"]))
             r={**row,"station_id":sid,"reference_name":ref["name"],"score":score,"track_distance_m":round(float(dist),1),"track_node":nodes[int(idx)]}
             matches.append(r)
-            if dist<=400: options[sid].append(r)
+            if dist<=(1200 if row["source"]=="REFERENCE_ANCHOR" else 400): options[sid].append(r)
         options[sid].sort(key=lambda r:(-r["score"],r["track_distance_m"],r["source"]!="OSM"))
         print("station",sid,"matches",len(options[sid]),"best",options[sid][0] if options[sid] else None)
     csvout(out/"station_matches.csv",matches,["station_id","reference_name","source","id","names","lon","lat","score","track_distance_m","track_node"])
@@ -129,6 +145,9 @@ def main():
                 if len(path)<2: continue
                 line=LineString([coords[n] for n in path]); metric=transform(xy,line)
                 if metric.length<1000: continue
+                # Reject a municipality match or a nearby but different terminal.
+                if end=="puerto-berrio" and math.dist(xy(b["lon"],b["lat"]),xy(-74.40094,6.48643))>1800: continue
+                if end=="san-rafael" and math.dist(xy(b["lon"],b["lat"]),xy(-73.5764,7.60744))>2000: continue
                 rank=(200-a["score"]-b["score"],a["track_distance_m"]+b["track_distance_m"],metric.length)
                 possible.append((rank,a,b,line,metric))
         if not possible:
@@ -138,7 +157,7 @@ def main():
         sample=[metric.interpolate(d) for d in range(0,int(metric.length)+1,250)]
         distances=sorted(p.distance(official_union) for p in sample) if official_union and not official_union.is_empty else []
         r={"route_id":rid,"status":"geometry_candidate","length_km":round(metric.length/1000,3),
-           "origin":a["id"],"destination":b["id"],"upit_median_offset_m":round(distances[len(distances)//2],1) if distances else None,
+           "origin":a["id"],"destination":b["id"],"destination_source":b["source"],"destination_track_snap_m":b["track_distance_m"],"upit_median_offset_m":round(distances[len(distances)//2],1) if distances else None,
            "upit_p95_offset_m":round(distances[int(.95*(len(distances)-1))],1) if distances else None}
         result.append(r)
         features.append({"type":"Feature","properties":r,"geometry":{"type":"LineString","coordinates":list(line.coords)}})
@@ -150,6 +169,22 @@ def main():
                     projected.append({"route_id":rid,"station_id":sid,"source":opt["source"],"id":opt["id"],"name":opt["names"],
                                       "distance_along_km":round(metric.project(p)/1000,3),"offset_m":round(offset,1)})
     csvout(out/"route_station_candidates.csv",sorted(projected,key=lambda r:(r["route_id"],r["distance_along_km"])),["route_id","station_id","source","id","name","distance_along_km","offset_m"])
+    # Chainage interpolation is a separate register: never used as a confirmed stop.
+    pk={r["station_id"]:float(r["pk_km"]) for r in refs if r["pk_km"]}
+    estimates=[]
+    end_ids=dict(routes)
+    for f in features:
+        rid=f["properties"]["route_id"]; end=end_ids[rid]
+        if end not in pk: continue
+        line=shape(f["geometry"]); m=transform(xy,line)
+        start_pk,end_pk=pk["barrancabermeja"],pk[end]
+        if abs(m.length/1000-abs(end_pk-start_pk))>3: continue
+        for sid,k in pk.items():
+            fraction=(k-start_pk)/(end_pk-start_pk)
+            if 0<fraction<1:
+                point=m.interpolate(fraction,normalized=True)
+                estimates.append({"route_id":rid,"station_id":sid,"pk_km":k,"lon":point.x/SX,"lat":point.y/SY,"status":"chainage_estimate_not_passenger_stop"})
+    csvout(out/"chainage_candidates.csv",estimates,["route_id","station_id","pk_km","lon","lat","status"])
     dump(out/"route_shapes.geojson",{"type":"FeatureCollection","features":features})
     dump(out/"summary.json",{"upit_station_count":len(inventory),"upit_track_count":len(track_features),"osm_graph_nodes":graph.number_of_nodes(),"osm_graph_edges":graph.number_of_edges(),"station_matches":len(matches),"routes":result,"attribution":"OpenStreetMap contributors (ODbL); UPIT"})
     print((out/"summary.json").read_text())

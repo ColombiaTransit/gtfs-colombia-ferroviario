@@ -14,3 +14,9 @@ lasilla_2024,La Silla Vacia,2024,https://www.lasillavacia.com/silla-nacional/asi
 ani_current,ANI,,https://www.ani.gov.co/proyectos-ani-modo-ferreo,passenger service segment Puerto Berrio–Barrancabermeja,undated_current_page
 dnp_2015,DNP,2015,https://spi.dnp.gov.co/App_Themes/SeguimientoProyectos/ResumenEjecutivo/0027034810000.pdf,2014 resolution and 12 routes,document_reference
 rome2rio,Rome2Rio,,https://www.rome2rio.com/es/s/Barrancabermeja/Puerto-Berr%C3%ADo,unverified aggregated train duration,secondary
+mintransporte_2025_2026,Ministerio de Transporte,2026,https://mintransporte.gov.co/loader.php?idFile=54434&lFuncion=exposeDocument&lServicio=Tools2&lTipo=descargas,permit 20243040010355 listed as approved and notified,document_reference
+redmas_2026,Red+,2026-05-27,https://redmas.com.co/colombia/nuevo-medio-de-transporte-en-colombia-que-no-es-ni-tren-ni-bus-esta-cada-vez-mas-cerca-da-paso-clave-para-ser-realidad-20260527-0037.html,describes long route in operation,secondary_recent
+eltransporte_2026,El Transporte,2026-05,https://eltransporte.com/ferrobus-boyaca-nuevo-transporte-colombia/,describes long route in operation,secondary_recent
+osm_berrio_building,OpenStreetMap,,https://www.openstreetmap.org/way/617596895,historic station building geographic anchor only,reference
+osm_san_rafael_town,OpenStreetMap,,https://www.openstreetmap.org/node/703523760,town centre geographic anchor only,reference
+gazetteer_santander,Viajesur,,https://www.viajesur.com/col/mapa-departamento-santander.php?pageNum_Recordset1=0&totalRows_Recordset1=2123,historical station locations Cuatro Bocas and Vizcaina,secondary
