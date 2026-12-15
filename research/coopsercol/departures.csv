@@ -1,0 +1,7 @@
+origin,destination,departure,days,source_id,evidence_date,status
+Barrancabermeja,Puerto Berrío,05:00,daily,caracol_2021,2021-01-07,historical
+Puerto Berrío,Barrancabermeja,13:00,daily,caracol_2021,2021-01-07,historical
+Barrancabermeja,Puerto Berrío,06:00,daily,digame_2021,2021-01,conflicting_historical
+Puerto Berrío,Barrancabermeja,14:00,daily,digame_2021,2021-01,conflicting_historical
+Barrancabermeja,Puerto Berrío,05:00,daily,video_2023,2023-07-09,historical_secondary
+Puerto Berrío,Barrancabermeja,13:00,daily,video_2023,2023-07-09,historical_secondary

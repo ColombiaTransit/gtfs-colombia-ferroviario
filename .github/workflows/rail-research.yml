@@ -1,0 +1,44 @@
+name: Rail research and UPIT import
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'research/**'
+      - '.github/workflows/rail-research.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/rail-research.yml'
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check research tables and syntax
+        run: |
+          python -m py_compile scripts/import_upit.py
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          for p in Path("research").rglob("*.csv"):
+              with p.open() as f:
+                  rows=list(csv.reader(f))
+              assert rows and all(len(r)==len(rows[0]) for r in rows), p
+              print(p,len(rows)-1)
+          PY
+      - name: Fetch complete UPIT layers
+        run: python scripts/import_upit.py --out out/upit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upit-rail-research
+          path: out/upit/
+          if-no-files-found: warn
