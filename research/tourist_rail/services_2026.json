@@ -7,7 +7,8 @@
     "boyaca": "https://www.tuboleta.com/es/eventos/tren-navideno-boyaca-2026",
     "boyaca_gov": "https://www.boyaca.gov.co/toda-colombia-invitada-a-recorrer-boyaca-en-tren-esta-navidad/",
     "pazdelrio": "https://caracol.com.co/2026/12/06/tren-de-la-vida-y-la-esperanza-regresa-a-boyaca-conozca-rutas-horarios-y-precios-para-navidad/",
-    "pazdelrio_gov": "https://situr.boyaca.gov.co/pst/fundacion-acerias-pazdelrio-tren-turistico-de-boyaca/"
+    "pazdelrio_gov": "https://situr.boyaca.gov.co/pst/fundacion-acerias-pazdelrio-tren-turistico-de-boyaca/",
+    "sabana_navidad_tickets": "https://tuboleta.com/es/eventos/tren-de-la-navidad-turistren-2026"
   },
   "stops": [
     {
@@ -169,7 +170,7 @@
           "2026-12-31",
           "2027-01-01"
         ],
-        "status": "published season; daily within date range assumed except explicit exclusions"
+        "status": "Temporada publicada; servicio diario dentro del periodo con las excepciones anunciadas."
       },
       "fare": {
         "adult_cop": 78000,
@@ -218,7 +219,7 @@
           ]
         }
       ],
-      "notes": "La Caro is an excursion stop, not an independent boarding/alighting point. Usaquén 19:15 is arrival; detailed timetable confirms 20:00 departure."
+      "notes": "Viaje de ida y vuelta con tiquete turístico. Se inicia en Gran Estación o Usaquén. La Caro es una parada de la excursión. En Usaquén la llegada de ida es a las 19:15 y la salida a las 20:00."
     },
     {
       "id": "navidad-boyaca",
@@ -240,7 +241,7 @@
         "exclude": [
           "2026-12-24"
         ],
-        "status": "published season; daily within date range assumed except explicit exclusion"
+        "status": "Temporada publicada; servicio diario dentro del periodo con las excepciones anunciadas."
       },
       "fare": {
         "oneway_cop": 28000,
@@ -303,7 +304,7 @@
           ]
         }
       ],
-      "notes": "Only Paipa and Sogamoso permitted as starting points. Independent boarding and final alighting at Duitama not established; modeled conservatively as excursion stop."
+      "notes": "Se puede iniciar el viaje en Paipa o Sogamoso. En Duitama solo se representa la parada de la excursión."
     }
   ],
   "pending_services": [

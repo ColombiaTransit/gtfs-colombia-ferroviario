@@ -17,6 +17,11 @@ Research and reproducible GTFS for Colombian public passenger rail. Initial focu
 
 The [rail release workflow](.github/workflows/rail-release.yml) builds and validates both feeds. For subsequent releases, run it on `main` with a new version tag. The service calendar and source review policies remain documented with each feed.
 
+### Seasonal GTFS 2026
+
+- [Tren Navideño Boyacá](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/releases/download/navidad-2026/navidad-boyaca.gtfs.zip): Paipa–Duitama–Sogamoso, 12–30 December 2026, excluding 24 December.
+- [Tren de la Navidad Bogotá](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/releases/download/navidad-2026/navidad-bogota.gtfs.zip): Gran Estación–Usaquén–La Caro, 27 November 2026–10 January 2027, excluding 24 and 31 December and 1 January.
+
 COOPSERCOL is a research candidate. Infrastructure, permits, operation evidence, and actual passenger stops must be distinguished. First candidate: Barrancabermeja–Puerto Berrío, subject to current service evidence. GTFS route_type=2.
 
 ## Current research workflows

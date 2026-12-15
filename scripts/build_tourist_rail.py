@@ -1,7 +1,8 @@
 """Build current tourist rail research GTFS using continuous mapped rail paths.
 Separate from COOPSERCOL and UPIT. No fabricated straight-line shapes.
 """
-import csv, io, json, math, os, sys, time, zipfile
+import argparse
+import csv, io, json, math, os, time, zipfile
 from datetime import date,timedelta
 from pathlib import Path
 from urllib.parse import urlencode
@@ -85,16 +86,19 @@ def build(s,graph,coords):
     agency=s["agency"];c=s["calendar"];start=date.fromisoformat(c["start"]);end=date.fromisoformat(c["end"])
     dt=lambda d:d.strftime("%Y%m%d")
     agency_name="Turistren" if agency=="turistren" else "Turistren Boyacá Turística"
+    seasonal = s["id"].startswith("navidad-")
+    description = "Servicio turístico de temporada. " if seasonal else "Reconstrucción de investigación. "
+    version = DATA["as_of"] + ("-seasonal" if seasonal else "-tourist-research")
     tables={
       "agency.txt":[["agency_id","agency_name","agency_url","agency_timezone","agency_lang"],[agency,agency_name,"https://turistren.com.co/","America/Bogota","es"]],
-      "routes.txt":[["route_id","agency_id","route_short_name","route_long_name","route_type","route_desc","route_url"],[s["id"],agency,"",s["name"],2,"Reconstrucción de investigación; tiquetes turísticos y restricciones del operador. "+s["notes"],DATA["sources"][s["source"]]]],
+      "routes.txt":[["route_id","agency_id","route_short_name","route_long_name","route_type","route_desc","route_url"],[s["id"],agency,"",s["name"],2,description+s["notes"],DATA["sources"][s["source"]]]],
       "stops.txt":[["stop_id","stop_name","stop_lat","stop_lon","stop_desc"]]+[[sid,STOPS[sid]["name"],coords[anchors[sid]][1],coords[anchors[sid]][0],"Ubicación aproximada junto a la vía; "+STOPS[sid]["source"]] for sid in sorted(used)],
       "calendar.txt":[["service_id","monday","tuesday","wednesday","thursday","friday","saturday","sunday","start_date","end_date"],[s["id"],*[int(i in c["weekdays"]) for i in range(7)],dt(start),dt(end)]],
       "calendar_dates.txt":[["service_id","date","exception_type"]],
       "trips.txt":[["route_id","service_id","trip_id","trip_headsign","direction_id","shape_id"]],
       "stop_times.txt":[["trip_id","arrival_time","departure_time","stop_id","stop_sequence","pickup_type","drop_off_type","timepoint","shape_dist_traveled"]],
       "shapes.txt":[["shape_id","shape_pt_lat","shape_pt_lon","shape_pt_sequence","shape_dist_traveled"]],
-      "feed_info.txt":[["feed_publisher_name","feed_publisher_url","feed_lang","feed_start_date","feed_end_date","feed_version","feed_contact_url"],["ColombiaTransit","https://colombiatransit.co/","es",dt(start),dt(end),DATA["as_of"]+"-tourist-research","https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/issues"]],
+      "feed_info.txt":[["feed_publisher_name","feed_publisher_url","feed_lang","feed_start_date","feed_end_date","feed_version","feed_contact_url"],["ColombiaTransit","https://colombiatransit.co/","es",dt(start),dt(end),version,"https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/issues"]],
       "attributions.txt":[["attribution_id","organization_name","is_producer","attribution_url"],["OSM","OpenStreetMap contributors",1,"https://www.openstreetmap.org/copyright"]]
     }
     for day in c["exclude"]:tables["calendar_dates.txt"].append([s["id"],dt(date.fromisoformat(day)),2])
@@ -130,8 +134,22 @@ def build(s,graph,coords):
             f=io.StringIO();csv.writer(f,lineterminator="\n").writerows(rows);z.writestr(name,f.getvalue())
 def main():
     check()
-    if "--check" in sys.argv:return
-    for bbox,services in [("4.60,-74.16,5.08,-73.94",DATA["services"][:2]),("5.65,-73.20,5.88,-72.85",DATA["services"][2:])]:
-        graph,coords=rail_graph(bbox)
-        for service in services:build(service,graph,coords)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--service", action="append", choices=[s["id"] for s in DATA["services"]])
+    args = parser.parse_args()
+    if args.check:
+        return
+    selected = set(args.service or [s["id"] for s in DATA["services"]])
+    corridors = {
+        "4.60,-74.16,5.08,-73.94": {"sabana", "navidad-bogota"},
+        "5.65,-73.20,5.88,-72.85": {"navidad-boyaca"},
+    }
+    for bbox, service_ids in corridors.items():
+        if not selected & service_ids:
+            continue
+        graph, coords = rail_graph(bbox)
+        for service in DATA["services"]:
+            if service["id"] in selected & service_ids:
+                build(service, graph, coords)
 if __name__=="__main__":main()
