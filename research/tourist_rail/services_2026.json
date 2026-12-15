@@ -7,7 +7,9 @@
     "boyaca": "https://www.tuboleta.com/es/eventos/tren-navideno-boyaca-2026",
     "boyaca_gov": "https://www.boyaca.gov.co/toda-colombia-invitada-a-recorrer-boyaca-en-tren-esta-navidad/",
     "pazdelrio": "https://caracol.com.co/2026/12/06/tren-de-la-vida-y-la-esperanza-regresa-a-boyaca-conozca-rutas-horarios-y-precios-para-navidad/",
-    "pazdelrio_gov": "https://situr.boyaca.gov.co/pst/fundacion-acerias-pazdelrio-tren-turistico-de-boyaca/"
+    "pazdelrio_gov": "https://situr.boyaca.gov.co/pst/fundacion-acerias-pazdelrio-tren-turistico-de-boyaca/",
+    "pazdelrio_ticket": "https://www.ticketsgyp.com/events/tren-de-la-vida-y-la-esperanza-boyaca-magica-navidad-sobre-rieles-2026-12-08-16-30-00-0500",
+    "pazdelrio_detail": "https://boyaca7dias.com.co/2026/11/26/todo-listo-para-que-arranque-la-navidad-con-el-tren-de-la-vida-y-la-esperanza/"
   },
   "stops": [
     {
@@ -311,7 +313,7 @@
       "id": "pazdelrio-luz",
       "name": "Luz de Boyacá",
       "operator": "Fundación Acerías Paz del Río",
-      "source": "pazdelrio",
+      "source": "pazdelrio_ticket",
       "start": "2026-12-08",
       "end": "2027-01-10",
       "weekdays": [
@@ -335,13 +337,16 @@
       "fare_cop": {
         "legado": 40000,
         "lujo": 45000
-      }
+      },
+      "status": "ticket seller confirms season, calendar and endpoints; station locations and independent boarding unverified",
+      "intermediate_time_source": "pazdelrio_detail",
+      "conflicting_return_arrival": "22:15 (Boyacá 7 Días 2026-11-26); ticket seller and Caracol confirm 22:45"
     },
     {
       "id": "pazdelrio-completo",
       "name": "Circuito completo",
       "operator": "Fundación Acerías Paz del Río",
-      "source": "pazdelrio",
+      "source": "pazdelrio_ticket",
       "start": "2026-12-08",
       "end": "2027-01-10",
       "weekdays": [
@@ -363,13 +368,27 @@
       "fare_cop": {
         "legado": 50000,
         "lujo": 55000
-      }
+      },
+      "status": "ticket seller confirms season, calendar and endpoints; station locations and independent boarding unverified",
+      "intermediate_time_source": "pazdelrio_detail",
+      "intermediate_times": [
+        {
+          "station": "Paz de Río",
+          "departure": "19:15",
+          "arrival": null
+        },
+        {
+          "station": "Corrales",
+          "arrival": "20:15",
+          "departure": "21:30"
+        }
+      ]
     },
     {
       "id": "pazdelrio-tarde",
       "name": "Se ilumina Corrales",
       "operator": "Fundación Acerías Paz del Río",
-      "source": "pazdelrio",
+      "source": "pazdelrio_ticket",
       "start": "2026-12-16",
       "end": "2027-01-10",
       "weekdays": [
@@ -393,7 +412,10 @@
       "fare_cop": {
         "legado": 40000,
         "lujo": 45000
-      }
+      },
+      "status": "ticket seller confirms season, calendar and endpoints; station locations and independent boarding unverified",
+      "intermediate_time_source": "pazdelrio_detail",
+      "conflicting_departure": "16:15 (some local news); ticket seller confirms 16:30"
     }
   ]
 }
