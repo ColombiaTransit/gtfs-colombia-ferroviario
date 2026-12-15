@@ -83,6 +83,10 @@ jobs:
         env:
           OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
         run: python scripts/survey_north_landmarks.py
+      - name: Cross-check northern rail against rural locality boundaries
+        timeout-minutes: 3
+        continue-on-error: true
+        run: python scripts/review_north_areas.py
       - name: Build archived southern stopping pattern
         run: python scripts/build_historical_scenario.py
       - name: Build research-only endpoint GTFS

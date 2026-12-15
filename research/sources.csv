@@ -52,3 +52,7 @@ barranca_rodeo_road,Alcaldia Barrancabermeja,2025,https://www.barrancabermeja.go
 wikiloc_astilleros_2021,Wikiloc contributor,2021-05-02,https://es.wikiloc.com/rutas-senderismo/puente-sogamoso-el-llanito-72058153,walk documents Y de Astilleros in El Rodeo beside rail and PK458 waypoint,secondary_locality
 restaurantguru_map,Restaurant Guru,,https://es.restaurantguru.com/Piqueteadero-Rancho-Nuevo-Barrancabermeja,map link destination 7.096038 -73.8455478; business not rail stop,weak_locality_lead
 penjamo_geonames_alt,Pueblos20,,https://www.pueblos20.net/colombia/departamento-de-santander/penjamo.html,alternate gazetteer 7.14278 -73.84083; locality not station,weak_locality_lead
+cnmh_dane_veredas,CNMH/DANE,,https://serviciosgiscnmh.centrodememoriahistorica.gov.co/agccnmh/rest/services/EntidadPolitica/Referencia_DANE/FeatureServer/1,rural locality polygons; version not specified,metadata_verified
+cnmh_dane_centros,CNMH/DANE,,https://serviciosgiscnmh.centrodememoriahistorica.gov.co/agccnmh/rest/services/EntidadPolitica/Referencia_DANE/FeatureServer/0,named settlement points,metadata_verified
+geonames_astillero,GeoNames,,https://www.geonames.org/3684957/el-astillero.html,settlement 7.19811 -73.81137; relation to El Rodeo stop unverified,locality_lead
+dane_sise_integrated,DANE,,https://geoportal.dane.gov.co/mparcgis/rest/services/INDICADORES_DE_EDUCACION/Serv_CapasIntegradasSedesEducativas_SISE/MapServer/325,school layer metadata; no school coordinate obtained,metadata_only
