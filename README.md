@@ -8,7 +8,16 @@ Research and reproducible GTFS for Colombian public passenger rail. Initial focu
 - `scripts/import_upit.py`: downloads complete national station and track layers as WGS84 GeoJSON, checks counts, writes source metadata.
 - `.github/workflows/rail-research.yml`: tests and downloads UPIT data to a review artifact (no publication of raw data until terms reviewed).
 
-No GTFS published yet. Infrastructure, permits, operation evidence, and actual passenger stops must be distinguished. First candidate: Barrancabermeja–Puerto Berrío, subject to current service evidence. GTFS route_type=2.
+## GTFS downloads
+
+| Service | Source | Current download |
+| --- | --- | --- |
+| Turistren / Tren de la Sabana | [Bogotá–Usaquén–Zipaquirá](feeds/bogota-turistren/) | [turistren-gtfs.zip](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/releases/latest/download/turistren-gtfs.zip) |
+| Tren Las Flores | [Las Flores–Puerto Mocho](feeds/barranquilla-tren-las-flores/) | [gtfs-tren-las-flores.zip](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/releases/latest/download/gtfs-tren-las-flores.zip) |
+
+The [rail release workflow](.github/workflows/rail-release.yml) builds and validates both feeds. For subsequent releases, run it on `main` with a new version tag. The service calendar and source review policies remain documented with each feed.
+
+COOPSERCOL is a research candidate. Infrastructure, permits, operation evidence, and actual passenger stops must be distinguished. First candidate: Barrancabermeja–Puerto Berrío, subject to current service evidence. GTFS route_type=2.
 
 ## Current research workflows
 - `two-route-scenario.yml`: repeatable two-route hypothesis with reviewed geometry, quality checks and MobilityData validation. No official release.

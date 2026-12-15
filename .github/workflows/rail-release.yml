@@ -1,0 +1,102 @@
+name: Build and release rail GTFS
+
+on:
+  pull_request:
+    paths:
+      - 'feeds/**'
+      - '.github/workflows/rail-release.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'feeds/**'
+      - '.github/workflows/rail-release.yml'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional new version tag (for example v0.2.0). Leave empty to validate only.'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rail-gtfs-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build Turistren
+        working-directory: feeds/bogota-turistren
+        run: |
+          python -m venv "$RUNNER_TEMP/turistren"
+          "$RUNNER_TEMP/turistren/bin/python" -m pip install -r requirements.txt
+          test -s data/rail_shape.geojson
+          "$RUNNER_TEMP/turistren/bin/python" build_gtfs.py --output "$GITHUB_WORKSPACE/dist/turistren-gtfs.zip"
+      - name: Build Tren Las Flores
+        working-directory: feeds/barranquilla-tren-las-flores
+        run: |
+          python -m venv "$RUNNER_TEMP/las-flores"
+          "$RUNNER_TEMP/las-flores/bin/python" -m pip install -r requirements.txt
+          "$RUNNER_TEMP/las-flores/bin/python" scripts/build_gtfs.py
+          cp dist/gtfs.zip "$GITHUB_WORKSPACE/dist/gtfs-tren-las-flores.zip"
+      - name: Validate GTFS with MobilityData 8.0.1
+        run: |
+          curl -fL --retry 3 -o validator.jar https://github.com/MobilityData/gtfs-validator/releases/download/v8.0.1/gtfs-validator-8.0.1-cli.jar
+          echo '19293ddd9b6f954f216d4f12054bd8a3232921751c4484339e339764a91000e2  validator.jar' | sha256sum -c -
+          for feed in turistren-gtfs gtfs-tren-las-flores; do
+            java -jar validator.jar -i "dist/$feed.zip" -o "validation/$feed" -c co
+            python feeds/bogota-turistren/scripts/check_validation.py "validation/$feed"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rail-gtfs
+          path: dist/*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rail-gtfs-validation
+          path: validation/
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rail-gtfs
+          path: dist
+      - name: Publish both GTFS files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          TAG="${RELEASE_TAG:-v0.1.0}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Use a version tag such as v0.2.0."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Initial migration release already exists."
+            exit 0
+          fi
+          gh release create "$TAG" dist/turistren-gtfs.zip dist/gtfs-tren-las-flores.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Colombia Ferroviario GTFS $TAG" --notes-file - <<'NOTES'
+          - Turistren: regular Bogotá–Usaquén–Zipaquirá service, weekends and Colombian holidays.
+          - Tren Las Flores: experimental Las Flores–Puerto Mocho feed with modeled departure times.
+          - Both files were validated with MobilityData GTFS Validator v8.0.1.
+          NOTES
