@@ -62,5 +62,7 @@
     "No separate current vehicle assignment or exact operating permit verified.",
     "Zero-passenger days do not prove cancellations.",
     "Do not publish or include in GTFS merger until reviewed."
-  ]
+  ],
+  "geometry_snapshot": "research/coopsercol/southern_geometry.json",
+  "holiday_evidence": "Both destinations report zero passengers on January 1, Holy Thursday and Good Friday in 2023–2026. Other holiday and non-holiday zero days also occur. No cancellation is assumed; the scenario remains daily."
 }

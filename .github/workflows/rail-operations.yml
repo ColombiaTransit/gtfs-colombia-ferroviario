@@ -1,14 +1,20 @@
 name: COOPSERCOL operational statistics
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 6 5 * *'
   pull_request:
     paths:
       - 'scripts/research_rail_operations.py'
+      - 'scripts/analyze_operation_quality.py'
+      - 'research/coopsercol/operations_baseline.json'
       - '.github/workflows/rail-operations.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/research_rail_operations.py'
+      - 'scripts/analyze_operation_quality.py'
+      - 'research/coopsercol/operations_baseline.json'
       - '.github/workflows/rail-operations.yml'
 permissions:
   contents: read
@@ -23,6 +29,10 @@ jobs:
           python-version: '3.12'
       - name: Fetch Supertransporte records and summarize municipal OD
         run: python scripts/research_rail_operations.py
+      - name: Analyse weekdays, Colombian holidays, rolling-stock records and OD coordinates
+        run: |
+          pip install 'holidays>=0.60,<1'
+          python scripts/analyze_operation_quality.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
