@@ -1,12 +1,15 @@
-# Tourist rail service evidence — 2026-12-15
+# Seasonal tourist rail
 
-Separate from the COOPSERCOL research. Sources and published schedules are in services_2026.json. The three Turistren services have named stations and full itinerary times. The independent workflow uses the organization's Overpass rail network; it requires continuous connected track and rejects excessive station offsets or implausible segments. No UPIT or DANE download is required.
+The Bogotá and Boyacá December 2026 release uses a reviewed OpenStreetMap snapshot from [validation run 49589711698](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/actions/runs/49589711698). Both feeds were generated along connected railway geometry. The release builder can reproduce these shapes without a live Overpass query. Geometry attribution: OpenStreetMap contributors, ODbL 1.0.
 
-- Sabana: weekends and Colombian holidays, rolling 3-month research horizon (15 Dec 2026–15 Mar 2027); no one-way ticket, no public weekday university trains. The old Estación de la Sabana is only a ticket office. Official FAQ provides arrival and departure times.
-- Bogotá Christmas: 27 Nov 2026–10 Jan 2027, no trips 24/31 Dec or 1 Jan. Full circuit, La Caro excursion stop. Arrival at Usaquén is 19:15, departure 20:00 per detailed itinerary and ticket seller.
-- Boyacá Christmas: 12–30 Dec 2026, no service 24 Dec. Separate outbound and return tickets or both. The operator's ticket seller says only Paipa or Sogamoso may be starting points; Duitama is modeled conservatively as a non-boarding/non-final-alighting excursion stop.
-- Paz del Río: three published seasonal patterns from a dated interview with the operator; exact intermediate station times and geometry still missing. Pending only, not generated.
+## Tren de la Vida y la Esperanza (Acerías Paz del Río)
 
-Seasonal date ranges are modeled daily with stated exclusions, subject to date-specific ticket availability and changes. The standard Sabana window is provisional, not a confirmed timetable for 2027. Station-building references are approximate; projected positions are not surveyed platforms. Round-trip-only fares cannot be represented accurately as individual leg fares; amounts and conditions are retained as source evidence rather than misleading fare rules. All outputs are research-only, with separate validator reports and no automatic publication.
+The [official ticket listing](https://www.ticketsgyp.com/events/tren-de-la-vida-y-la-esperanza-boyaca-magica-navidad-sobre-rieles-2026-12-08-16-30-00-0500) confirms boarding at Estación Nazareth, Carrera 3, Nobsa, the three operating patterns and no service on December 25 or January 1.
 
-OSM data © OpenStreetMap contributors, ODbL. The original source links are preserved.
+| Pattern | Season and days | Depart–return |
+| --- | --- | --- |
+| Luz de Boyacá, via Corrales | Dec 8–Jan 10, Mon/Wed/Thu/Sat/Sun | 19:45–22:45 |
+| Circuito completo, via Paz de Río and Corrales | Dec 8–Jan 10, Tue/Fri | 16:30–22:15 |
+| Se ilumina Corrales | Dec 16–Jan 10, Mon/Wed/Thu/Sat/Sun | 16:30–19:15 |
+
+The [operator's portfolio](https://www.pazdelrio.com.co/wp-content/uploads/2025/10/portafolio_tren.pdf) names Nazareth and Belencito separately. UPIT infrastructure [review artifact 16878511521](https://github.com/ColombiaTransit/gtfs-colombia-ferroviario/actions/artifacts/16878511521) contains track object 889, Belencito–Paz del Río, but the UPIT station layer has no name match for Nazareth, Corrales or Paz del Río. The [regional itinerary](https://situr.boyaca.gov.co/wp-content/uploads/2025/04/Minuto-a-Minuto-Tren-turistico-de-Boyaca-Semana-santa.pdf) identifies Corrales and Paz del Río as railway stops. The boarding coordinates at Nazareth, route alignment to that boarding point and intermediate stop times remain unverified. Keep these services in the research register.

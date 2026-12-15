@@ -57,6 +57,25 @@ def rail_graph(bbox):
             d=distance(coords[a],coords[b])
             if d:graph.add_edge(a,b,weight=d*(1.4 if tags.get("service") else 1))
     return graph,coords
+def snapshot_graph(snapshot, service_id):
+    """Restore the reviewed OSM path segments for one seasonal service."""
+    import networkx as nx
+
+    graph = nx.Graph()
+    coords = {}
+    for feature in snapshot["features"]:
+        if feature["properties"]["service_id"] != service_id:
+            continue
+        points = [tuple(point) for point in feature["geometry"]["coordinates"]]
+        coords.update((point, point) for point in points)
+        for start, end in zip(points, points[1:]):
+            if start != end:
+                graph.add_edge(start, end, weight=distance(start, end))
+    if not graph or not nx.is_connected(graph):
+        raise ValueError(f"{service_id}: missing or disconnected reviewed rail snapshot")
+    return graph, coords
+
+
 def build(s,graph,coords):
     import networkx as nx
     import holidays
@@ -136,11 +155,19 @@ def main():
     check()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--shape-snapshot", type=Path, help="Build selected services from reviewed OSM shapes")
     parser.add_argument("--service", action="append", choices=[s["id"] for s in DATA["services"]])
     args = parser.parse_args()
     if args.check:
         return
     selected = set(args.service or [s["id"] for s in DATA["services"]])
+    if args.shape_snapshot is not None:
+        snapshot = json.loads(args.shape_snapshot.read_text(encoding="utf-8"))
+        for service in DATA["services"]:
+            if service["id"] in selected:
+                graph, coords = snapshot_graph(snapshot, service["id"])
+                build(service, graph, coords)
+        return
     corridors = {
         "4.60,-74.16,5.08,-73.94": {"sabana", "navidad-bogota"},
         "5.65,-73.20,5.88,-72.85": {"navidad-boyaca"},
