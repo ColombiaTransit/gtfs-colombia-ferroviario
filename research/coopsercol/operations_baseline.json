@@ -31,5 +31,7 @@
       "PUERTO WILCHES KILOMETRO 16",
       "BARRANCABERMEJA"
     ]
-  ]
+  ],
+  "canonical_rows_sha256": "c1f7656c7df22bdb2357f1e9271b21090cb118663033b99542edcce02fb10b50",
+  "hash_method": "Sort canonical JSON representations of all CSV rows, join with newline and append final newline, UTF-8 SHA-256; insensitive to source row order."
 }

@@ -1,7 +1,7 @@
 """Analyse reported railway OD data: holidays, direction, passenger stock and coordinates.
 These are reporting statistics, not proof of departures or passenger boarding.
 """
-import csv,json,math,statistics
+import csv,json,math,statistics,hashlib
 from pathlib import Path
 from collections import Counter,defaultdict
 from datetime import date
@@ -60,21 +60,27 @@ def main():
     write("coordinate_comparison.csv",loc)
     print("Coordinates",json.dumps(loc,ensure_ascii=False))
     a="BARRANCABERMEJA";p="PUERTO BERRIO";q="PUERTO PARRA"
-    results=[]
+    results=[]; holiday_review=[]
     for year in sorted({d.year for _,_,d in days}):
         ds=sorted({d for aa,b,d in days if aa==a and d.year==year and b==p}&{d for aa,b,d in days if aa==a and d.year==year and b==q})
         pairs=[(sum(days[a,p,d]),sum(days[a,q,d]),d) for d in ds if None not in days[a,p,d] and None not in days[a,q,d]]
         if not pairs:continue
+        for x,y,d in pairs:
+            if d in h:
+                holiday_review.append({"date":d.isoformat(),"holiday":h[d],"puerto_berrio":x,"puerto_parra":y,"both_zero":x==y==0,"interpretation":"reported_passengers_not_confirmed_cancellation"})
         xx,yy=zip(*[(x,y) for x,y,d in pairs])
         try:r=round(statistics.correlation(xx,yy),4)
         except statistics.StatisticsError:r=None
         both_zero=[d.isoformat() for x,y,d in pairs if x==y==0]
         row={"year":year,"paired_dates":len(pairs),"pearson":r,"both_positive":sum(x>0 and y>0 for x,y,d in pairs),"both_zero":both_zero,"both_zero_holidays":[d for d in both_zero if date.fromisoformat(d) in h],"only_berrio_zero":sum(x==0 and y>0 for x,y,d in pairs),"only_parra_zero":sum(y==0 and x>0 for x,y,d in pairs)}
         results.append(row);print("Paired OD",json.dumps(row,ensure_ascii=False))
-    snapshot={"rows":len(rows),"latest_operation_date":max(day(r) for r in rows).isoformat(),"od":summary,"paired":results}
+    write("paired_holiday_review.csv",holiday_review)
+    digest=hashlib.sha256(("\n".join(sorted(json.dumps(r,sort_keys=True,ensure_ascii=False,separators=(",",":")) for r in rows))+"\n").encode("utf-8")).hexdigest()
+    snapshot={"canonical_rows_sha256":digest,"rows":len(rows),"latest_operation_date":max(day(r) for r in rows).isoformat(),"od":summary,"paired":results}
     (OUT/"quality_summary.json").write_text(json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n")
     baseline=json.loads((ROOT/"research/coopsercol/operations_baseline.json").read_text())
     report={"baseline_rows":baseline["rows"],"current_rows":len(rows),"row_change":len(rows)-baseline["rows"],"baseline_latest_date":baseline["latest_operation_date"],"current_latest_date":snapshot["latest_operation_date"],"new_od":[[x["origin"],x["destination"]] for x in summary if [x["origin"],x["destination"]] not in baseline["od_pairs"]]}
+    report.update(baseline_sha256=baseline["canonical_rows_sha256"],current_sha256=digest,content_changed=digest!=baseline["canonical_rows_sha256"])
     (OUT/"baseline_comparison.json").write_text(json.dumps(report,indent=2)+"\n");print("Baseline comparison",json.dumps(report))
     # A missing year, zero passengers, wagon counts, or correlated OD do not prove cancellation or distinct vehicles.
 if __name__=="__main__":main()

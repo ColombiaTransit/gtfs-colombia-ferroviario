@@ -52,8 +52,11 @@ def main():
     quality=[]
     for sid,st in stops.items():
         r=evidence[sid]
+        assert abs(float(r["lat"])-float(st["stop_lat"]))<1e-7 and abs(float(r["lon"])-float(st["stop_lon"]))<1e-7
         quality.append({"stop_id":sid,"stop_name":st["stop_name"],"lat":st["stop_lat"],"lon":st["stop_lon"],"source":r["source"],"location_method":r["method"],"source_to_rail_offset_m":r["offset_m"],"boarding_verified":False,"service_verified":False,"note":"Projection offset is not an uncertainty radius; bridge, siding and chainage references are not boarding points."})
     with (out/"stop_source_quality.csv").open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(quality[0]));w.writeheader();w.writerows(quality)
+    readiness={"status":"research_only","ready_for_publication":False,"technical_geometry_checks":"passed","blockers":["Current operator departure times and separately operated short route not confirmed","Actual boarding points and current stopping pattern not confirmed"],"optional_missing":["Current fare matrix"],"publication":"Do not automatically add this scenario to the public GTFS merger."}
+    (out/"release_readiness.json").write_text(json.dumps(readiness,indent=2)+"\n")
     print("Quality checks passed:",len(qa),"stop-times, 4 shapes, 16 source records; current stops and times remain unverified")
 if __name__=="__main__":main()

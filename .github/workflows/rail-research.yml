@@ -3,13 +3,42 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'scripts/**'
-      - 'research/**'
+      - 'scripts/import_upit.py'
+      - 'scripts/analyze_corridor.py'
+      - 'scripts/locate_rail_pk.py'
+      - 'scripts/find_igac_toponyms.py'
+      - 'scripts/find_dane_school_locations.py'
+      - 'scripts/project_north_clues.py'
+      - 'scripts/review_northern_route.py'
+      - 'scripts/survey_north_landmarks.py'
+      - 'scripts/review_north_areas.py'
+      - 'scripts/build_historical_scenario.py'
+      - 'scripts/build_coopsercol_candidate.py'
+      - 'research/coopsercol/historical_stop_patterns.csv'
+      - 'research/coopsercol/rail_reference_pk.csv'
+      - 'research/coopsercol/stations.csv'
+      - 'research/coopsercol/routes.csv'
+      - 'research/coopsercol/departures.csv'
       - '.github/workflows/rail-research.yml'
   push:
     branches: [main]
     paths:
-      - 'scripts/**'
+      - 'scripts/import_upit.py'
+      - 'scripts/analyze_corridor.py'
+      - 'scripts/locate_rail_pk.py'
+      - 'scripts/find_igac_toponyms.py'
+      - 'scripts/find_dane_school_locations.py'
+      - 'scripts/project_north_clues.py'
+      - 'scripts/review_northern_route.py'
+      - 'scripts/survey_north_landmarks.py'
+      - 'scripts/review_north_areas.py'
+      - 'scripts/build_historical_scenario.py'
+      - 'scripts/build_coopsercol_candidate.py'
+      - 'research/coopsercol/historical_stop_patterns.csv'
+      - 'research/coopsercol/rail_reference_pk.csv'
+      - 'research/coopsercol/stations.csv'
+      - 'research/coopsercol/routes.csv'
+      - 'research/coopsercol/departures.csv'
       - '.github/workflows/rail-research.yml'
 permissions:
   contents: read
