@@ -79,6 +79,10 @@ jobs:
         run: python scripts/project_north_clues.py
       - name: Reconstruct northern historical corridor and review missing stops
         run: python scripts/review_northern_route.py
+      - name: Inspect northern road and water crossings
+        env:
+          OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
+        run: python scripts/survey_north_landmarks.py
       - name: Build archived southern stopping pattern
         run: python scripts/build_historical_scenario.py
       - name: Build research-only endpoint GTFS
