@@ -44,6 +44,7 @@ def overpass():
     way["railway"~"^(rail|light_rail|narrow_gauge)$"]({b});
     nwr["railway"~"^(station|halt|stop|platform)$"]({b});
     nwr["public_transport"~"^(station|stop_position|platform)$"]["train"="yes"]({b});
+    nwr["place"~"^(hamlet|village|town|locality|neighbourhood|suburb)$"]["name"]({b});
     );out body geom;'''
     req=Request(endpoint,data=urlencode({"data":q}).encode(),headers={"User-Agent":"ColombiaTransit-rail-research"})
     try:
@@ -97,14 +98,15 @@ def main():
                 # from OSM tags and the published bridge reference location.
                 if tags.get("bridge") not in (None,"no") and transform(xy,rail).distance(Point(xy(-74.4003889,6.4822222)))<550:
                     bridge_nodes.extend(nodes)
-        if tags.get("railway") in ("station","halt","stop","platform") or tags.get("train")=="yes":
+        if tags.get("railway") in ("station","halt","stop","platform") or tags.get("train")=="yes" or tags.get("place"):
+            source="OSM_LOCALITY" if tags.get("place") and tags.get("railway") not in ("station","halt","stop","platform") and tags.get("train")!="yes" else "OSM"
             labels=[tags[k] for k in ("name","official_name","alt_name","old_name","name:es") if tags.get(k)]
             if not labels: continue
             if "lon" in e: p=(e["lon"],e["lat"])
             elif e.get("geometry"): 
                 points=[(x["lon"],x["lat"]) for x in e["geometry"]];p=LineString(points).centroid.coords[0] if len(points)>1 else points[0]
             else: continue
-            candidates.append(({"source":"OSM","id":e["type"]+"/"+str(e["id"]),"names":" | ".join(labels),"lon":p[0],"lat":p[1]},labels))
+            candidates.append(({"source":source,"id":e["type"]+"/"+str(e["id"]),"names":" | ".join(labels),"lon":p[0],"lat":p[1]},labels))
     # Explicit geographic leads, NOT passenger boarding coordinates.
     anchors=[
         ("Puerto Berrío","OSM way 617596895 (historic station building)",-74.40094,6.48643),
@@ -125,11 +127,12 @@ def main():
                  "sogamoso":["Sogamoso"],"pullpapel":["Pulpapel"]}
             score=max([match(n,x) for n in [ref["name"],*aliases.get(sid,[])] for x in labels] or [0])
             if row["source"]=="REFERENCE_ANCHOR" and score: score=70
+            if row["source"]=="OSM_LOCALITY" and score: score=60
             if not score: continue
             dist,idx=tree.query(xy(row["lon"],row["lat"]))
             r={**row,"station_id":sid,"reference_name":ref["name"],"score":score,"track_distance_m":round(float(dist),1),"track_node":nodes[int(idx)]}
             matches.append(r)
-            if dist<=(1200 if row["source"]=="REFERENCE_ANCHOR" else 400): options[sid].append(r)
+            if dist<=(1200 if row["source"]=="REFERENCE_ANCHOR" else 750 if row["source"]=="OSM_LOCALITY" else 400): options[sid].append(r)
         options[sid].sort(key=lambda r:(-r["score"],r["track_distance_m"],r["source"]!="OSM"))
         print("station",sid,"matches",len(options[sid]),"best",options[sid][0] if options[sid] else None)
     csvout(out/"station_matches.csv",matches,["station_id","reference_name","source","id","names","lon","lat","score","track_distance_m","track_node"])
@@ -192,7 +195,7 @@ def main():
             for opt in opts:
                 p=Point(xy(opt["lon"],opt["lat"]))
                 offset=metric.distance(p)
-                if offset<=400:
+                if offset<=(750 if opt["source"]=="OSM_LOCALITY" else 400):
                     projected.append({"route_id":rid,"station_id":sid,"source":opt["source"],"id":opt["id"],"name":opt["names"],
                                       "distance_along_km":round(metric.project(p)/1000,3),"offset_m":round(offset,1)})
     csvout(out/"route_station_candidates.csv",sorted(projected,key=lambda r:(r["route_id"],r["distance_along_km"])),["route_id","station_id","source","id","name","distance_along_km","offset_m"])
@@ -212,6 +215,24 @@ def main():
                 point=m.interpolate(fraction,normalized=True)
                 estimates.append({"route_id":rid,"station_id":sid,"pk_km":k,"lon":point.x/SX,"lat":point.y/SY,"status":"chainage_estimate_not_passenger_stop"})
     csvout(out/"chainage_candidates.csv",estimates,["route_id","station_id","pk_km","lon","lat","status"])
+    # Retain ordered historical occurrences separately, including unresolved ones.
+    historical=list(csv.DictReader((ROOT/"research/coopsercol/historical_stop_patterns.csv").open()))
+    route_map={"UIS-1":"R03","UIS-2":"R01-puerto-berrio","UIS-3":"R02"}
+    by_route={}
+    for r in projected:
+        by_route.setdefault((r["route_id"],r["station_id"]),[]).append(r)
+    hist_review=[]
+    for h in historical:
+        rid=route_map[h["historical_route_id"]]
+        found=by_route.get((rid,h["station_id"]),[])
+        if found:
+            for r in found:
+                hist_review.append({**h,"reference_route":rid,"match_status":"geographic_candidate",
+                    "candidate_source":r["source"],"candidate_id":r["id"],"distance_along_km":r["distance_along_km"],"offset_m":r["offset_m"]})
+        else:
+            hist_review.append({**h,"reference_route":rid,"match_status":"unresolved"})
+    csvout(out/"historical_stop_review.csv",hist_review,["historical_route_id","stop_sequence","station_id","source_name","source_id","year","status","reference_route","match_status","candidate_source","candidate_id","distance_along_km","offset_m"])
+    print("Historical stop review:",len(historical),"occurrences,",sum(1 for h in historical if by_route.get((route_map[h["historical_route_id"]],h["station_id"]))),"with geographic candidates")
     dump(out/"route_shapes.geojson",{"type":"FeatureCollection","features":features})
     dump(out/"summary.json",{"upit_station_count":len(inventory),"upit_track_count":len(track_features),"osm_graph_nodes":graph.number_of_nodes(),"osm_graph_edges":graph.number_of_edges(),"station_matches":len(matches),"routes":result,"attribution":"OpenStreetMap contributors (ODbL); UPIT"})
     print((out/"summary.json").read_text())
