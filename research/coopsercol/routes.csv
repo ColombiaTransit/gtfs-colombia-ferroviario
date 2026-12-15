@@ -1,0 +1,5 @@
+route_id,origin,destination,source_id,reference_year,evidence,publication_status
+R01,Barrancabermeja,Grecia / Puerto Berrío,ani_audit,2023,operated in audit period; track contract suspension later reported,hold
+R02,Barrancabermeja,Carare,ani_audit,2023,operated in audit period; current status unknown,hold
+R03,Barrancabermeja,San Rafael de Lebrija,ani_audit,2023,operated in audit period; current status unknown,hold
+R04,Puerto Berrío,San Juan,super_2025,2025,operator segment in oversight report; not a verified timetable route,hold

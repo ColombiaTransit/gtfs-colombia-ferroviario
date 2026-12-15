@@ -1,0 +1,14 @@
+station_id,name,pk_km,source_status,passenger_stop_status
+grecia,Grecia,327.675,prior_research_verify,unconfirmed
+puerto-berrio,Puerto Berrío,,town_endpoint_distinct_from_grecia,unconfirmed
+san-juan,San Juan,354.148,prior_research_verify,unconfirmed
+carare,Carare,376.571,prior_research_verify,unconfirmed
+montoyas,Las Montoyas,390.050,prior_research_verify,unconfirmed
+pullpapel,Pullpapel,406.864,prior_research_verify,unconfirmed
+vizcaina,La Vizcaína,418.000,prior_research_verify,unconfirmed
+cuatro-bocas,Cuatro Bocas,430.498,prior_research_verify,unconfirmed
+barrancabermeja,Barrancabermeja,441.932,prior_research_verify,unconfirmed
+sogamoso,Puente Sogamoso,465.530,prior_research_verify,unconfirmed
+garcia-cadena,García Cadena,472.225,prior_research_verify,unconfirmed
+eloy-valenzuela,Eloy Valenzuela,501.963,prior_research_verify,unconfirmed
+san-rafael,San Rafael de Lebrija,516.490,prior_research_verify,unconfirmed

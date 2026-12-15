@@ -1,0 +1,16 @@
+source_id,publisher,date,url,scope,status
+upit_stations,UPIT,,https://gis.upit.gov.co/wa_server/rest/services/Transporte/Red_Ferrea_Estaciones/MapServer/0,national station coordinates,download_pending
+upit_tracks,UPIT,,https://gis.upit.gov.co/wa_server/rest/services/Transporte/Red_Ferrea_Tramos/MapServer/0,national track geometry,metadata_verified
+ani_audit,ANI,2023,https://www.ani.gov.co/documents/20117/630737/auditoria_al_proyecto_la_dorada_chiriguana.pdf,three routes and suspension of track-use contract,document_reference
+ani_2019,ANI,2019,https://www.ani.gov.co/ar/w/en-colombia-cada-a%C3%B1o-cerca-de-670-mil-personas-usan-el-tren-como-medio-de-transporte,six authorized services and historical fares,verified
+mintransporte_2024,Ministerio de Transporte,2024,https://www.camara.gov.co/wp-content/uploads/2025/09/INF-AL-CONGRESO-MINTRANSPORTE-2023-2024.pdf,permit 20243040010355 dated 2024-08-15,document_reference
+super_2025,Supertransporte,2025,https://www.supertransporte.gov.co/documentos/2026/Enero/Planeacion_30/V3_INFORME_DE_GESTION_2025_VF.pdf,operator listed on Puerto Berrio–San Juan segment,document_reference
+super_2023,Supertransporte,2023,https://www.supertransporte.gov.co/documentos/2024/Enero/Planeacion_31/INFORME-DE-GESTION-2023_.pdf,similar operator listing Puerto Berrio–San Juan,document_reference
+operator_2009,COOPSERCOL,2009-05,https://coopsercol.blogspot.com/,historical timetable,verified_historical
+caracol_2021,Caracol Radio,2021-01-07,https://caracol.com.co/emisora/2021/01/07/bucaramanga/1610032372_598522.html,opening timetable quotes manager,verified_historical
+digame_2021,Digame,2021-01,https://www.digame.com.co/ferrobus-es-puesto-en-funcionamiento-cubriendo-la-ruta-barrancabermeja-puerto-berrio/amp/,conflicting timetable and 14 stations,verified_historical
+video_2023,Trenes de Colombia,2023-07-09,https://www.youtube.com/watch?v=jiNKX4Sy6xY,observed service and timetable,secondary
+lasilla_2024,La Silla Vacia,2024,https://www.lasillavacia.com/silla-nacional/asi-avanza-la-reactivacion-del-tren-en-colombia-con-petro/,observed passengers waiting for Ferrobus to Puerto Berrio,secondary
+ani_current,ANI,,https://www.ani.gov.co/proyectos-ani-modo-ferreo,passenger service segment Puerto Berrio–Barrancabermeja,undated_current_page
+dnp_2015,DNP,2015,https://spi.dnp.gov.co/App_Themes/SeguimientoProyectos/ResumenEjecutivo/0027034810000.pdf,2014 resolution and 12 routes,document_reference
+rome2rio,Rome2Rio,,https://www.rome2rio.com/es/s/Barrancabermeja/Puerto-Berr%C3%ADo,unverified aggregated train duration,secondary
