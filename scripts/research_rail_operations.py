@@ -4,6 +4,7 @@ Records are not necessarily individual trips; municipal OD is not a stop pattern
 import csv,json,time,unicodedata
 from collections import Counter,defaultdict
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request,urlopen
@@ -54,18 +55,35 @@ def main():
         a,b=norm(r.get("municipio_origen")),norm(r.get("municipio_destino"))
         category=norm(r.get("tipo_carga"))
         groups[(day[:4],a,b,category)].append((day,r))
+    if "cantidad_pasajeros" not in fields:raise ValueError("Missing reported passenger count")
+    def passenger_count(r):
+        value=r.get("cantidad_pasajeros")
+        if value is None or value=="":return None
+        n=Decimal(str(value))
+        if n<0 or n!=n.to_integral_value():raise ValueError("Invalid passenger count")
+        return int(n)
     output=[]
     for (year,a,b,category),items in sorted(groups.items()):
         dates=sorted({d for d,_ in items})
         weekday_counts=Counter(date.fromisoformat(d).strftime("%A") for d in dates)
         row={"year":year,"origin":a,"destination":b,"load_category":category,"record_count":len(items),"distinct_operation_dates":len(dates),"first_date":dates[0],"last_date":dates[-1],"weekdays":json.dumps(weekday_counts,sort_keys=True)}
+        passenger_values=[passenger_count(r) for d,r in items]
+        row.update(passengers_reported=sum(n for n in passenger_values if n is not None),
+                   passenger_count_missing_records=sum(n is None for n in passenger_values),
+                   zero_passenger_records=sum(n==0 for n in passenger_values),
+                   positive_passenger_dates=len({d for d,r in items if (passenger_count(r) or 0)>0}))
         output.append(row)
         if year>="2024":print("OD summary",json.dumps(row,ensure_ascii=False))
-    write("annual_od_summary.csv",output,["year","origin","destination","load_category","record_count","distinct_operation_dates","first_date","last_date","weekdays"])
+    write("annual_od_summary.csv",output,["year","origin","destination","load_category","record_count","distinct_operation_dates","first_date","last_date","weekdays","passengers_reported","passenger_count_missing_records","zero_passenger_records","positive_passenger_dates"])
     monthly=Counter((d[:7],a,b,c) for (y,a,b,c),items in groups.items() for d,r in items)
     write("monthly_od_records.csv",[{"month":m,"origin":a,"destination":b,"load_category":c,"record_count":n} for (m,a,b,c),n in sorted(monthly.items())],["month","origin","destination","load_category","record_count"])
     daily=Counter((d,a,b,c) for (y,a,b,c),items in groups.items() for d,r in items)
     write("daily_od_records.csv",[{"date":d,"origin":a,"destination":b,"load_category":c,"record_count":n} for (d,a,b,c),n in sorted(daily.items())],["date","origin","destination","load_category","record_count"])
     print("Latest operation dates",json.dumps(sorted({d for d,a,b,c in daily},reverse=True)[:10]))
-    # No assumption of passenger count, trip count or complete operation calendar.
+    passenger_daily=defaultdict(list)
+    for (y,a,b,c),items in groups.items():
+        for d,r in items:passenger_daily[(d,a,b,c)].append(passenger_count(r))
+    write("daily_passengers.csv",[{"date":d,"origin":a,"destination":b,"load_category":c,"reported_passengers":sum(n for n in values if n is not None),"missing_count_records":sum(n is None for n in values)} for (d,a,b,c),values in sorted(passenger_daily.items())],["date","origin","destination","load_category","reported_passengers","missing_count_records"])
+    print("All report years",json.dumps(sorted({k[0] for k in groups})))
+    # Counts of reported passengers are source values; no inference of trip frequency or reverse-direction service.
 if __name__=="__main__":main()
