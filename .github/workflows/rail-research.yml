@@ -42,6 +42,8 @@ jobs:
         env:
           OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
         run: python scripts/analyze_corridor.py
+      - name: Locate official PK references and local kilometer search intervals
+        run: python scripts/locate_rail_pk.py
       - name: Build research-only endpoint GTFS
         run: python scripts/build_coopsercol_candidate.py
       - uses: actions/setup-java@v4
