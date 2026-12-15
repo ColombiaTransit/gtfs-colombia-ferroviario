@@ -20,3 +20,17 @@ The kilometer marks in stations.csv are prior research leads to verify with ANI/
 4. Construct candidate GTFS with route_type=2 and timepoint=0 for explicitly estimated times, after evidence review. School-only trains excluded unless publicly accessible.
 
 Sources indexed in ../sources.csv.
+
+## Corridor analysis
+The workflow now matches UPIT and OSM station names and finds continuous OSM rail paths between named endpoints, separately for Grecia and Puerto Berrío. No straight-line gap repairs. The output includes all matched candidates, distance along path, distance to track, and UPIT median/p95 offsets for comparison. Ambiguous station candidates remain in the register for review. No GTFS is inferred merely from infrastructure.
+
+A July 2023 recorded journey identifies the Puerto Berrío boarding location near COOPSERCOL's offices, before the Puente Monumental, separate from Grecia: https://www.youtube.com/watch?v=jiNKX4Sy6xY . This is a useful geolocation lead, not verified coordinates. ANI's 2019 report states 117 km and a historical COP 19,000 fare for the long route: https://www.ani.gov.co/ar/w/en-colombia-cada-a%C3%B1o-cerca-de-670-mil-personas-usan-el-tren-como-medio-de-transporte . Rome2Rio currently lists 4h08m but is an aggregator, not primary evidence: https://www.rome2rio.com/es/s/Barrancabermeja/Puerto-Berr%C3%ADo .
+
+## December 2026 follow-up
+Two May 2026 articles (Red+ and El Transporte, indexed in the sources register) describe the long route as operational; they do not establish its exact current timetable. The 2026 ministry report lists permit 20243040010355. The 2023 audit also identifies renewal 20233040009885 of 9 March 2023. The full 2024 permit remains outstanding.
+
+First GIS run: Grecia 114.394 km, Carare 65.482 km; UPIT median offsets 2.0 and 2.8 m. A false match to the municipality of Puerto Berrío incorrectly duplicated Grecia. Corrected matching excludes administrative names; separate geographic references are available for the historic Puerto Berrío building and San Rafael town, both explicitly not confirmed boarding coordinates. Kilometer-post estimates are exported separately for field checking.
+
+The 2023 recorded journey shows the vehicle reversing at Grecia before returning toward Puerto Berrío; a shortest path to the town would incorrectly bypass Grecia. The long-route geometry now explicitly passes Grecia. Where the OSM bridge is identified near the published location (6.4822222, -74.4003889; Wikimedia Commons, Puente Monumental), a point 100 m before its western end is used as an approximate terminal. Otherwise the track near the historic station building is a fallback. Neither is field-verified.
+
+The new workflow additionally creates a **research-only endpoint GTFS** for the long route. It deliberately omits unverified intermediate boarding points and fares. Historical daily departures 05:00/13:00 and a secondary 248-minute duration are indicative, not a verified current timetable. This artifact is not a public release. Review actual boarding locations and stop pattern before publishing. Other historical routes are not included.
