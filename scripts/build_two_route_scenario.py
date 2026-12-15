@@ -1,5 +1,5 @@
 """Combine the two southern historical patterns into a dated planning hypothesis.
-Not a verified public timetable. Reuse an explicitly selected validated archive.
+Not a verified public timetable. Use the reviewed, versioned geometry snapshot.
 """
 import csv, io, json, math, zipfile
 from pathlib import Path
@@ -15,29 +15,27 @@ def fmt(m):return f"{m//60:02d}:{m%60:02d}:00"
 def dt(d):return d.strftime("%Y%m%d")
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("--archive",type=Path,required=True)
+    parser.add_argument("--snapshot",type=Path,default=ROOT/"research/coopsercol/southern_geometry.json")
+    parser.add_argument("--start-date",type=date.fromisoformat,help="Explicit calendar start for reproducible tests")
     parser.add_argument("--out",type=Path,default=Path("out/two_route_scenario"))
     a=parser.parse_args()
     evidence=json.loads((ROOT/"research/coopsercol/two_route_scenario.json").read_text())
-    with zipfile.ZipFile(a.archive/"COOPSERCOL_2017_HISTORICAL_SCENARIO.gtfs.zip") as long,zipfile.ZipFile(a.archive/"COOPSERCOL_2017_CARARE_HISTORICAL.gtfs.zip") as short:
-        stops=read(long,"stops.txt")
-        long_st={x["stop_id"]:x for x in stops}
-        stop_order=[x["stop_id"] for x in sorted([x for x in read(long,"stop_times.txt") if x["trip_id"]=="HIST-0"],key=lambda x:int(x["stop_sequence"]))]
-        short_order=[x["stop_id"] for x in sorted([x for x in read(short,"stop_times.txt") if x["trip_id"]=="HIST-0"],key=lambda x:int(x["stop_sequence"]))]
-        assert len(stop_order)==16 and len(short_order)==10 and short_order==stop_order[:10]
-        long_times={x["stop_id"]:float(x["shape_dist_traveled"]) for x in read(long,"stop_times.txt") if x["trip_id"]=="HIST-0"}
-        full=sorted([x for x in read(long,"shapes.txt") if x["shape_id"]=="UIS-2-0"],key=lambda x:int(x["shape_pt_sequence"]))
-        coords=[(float(x["shape_dist_traveled"]),float(x["shape_pt_lat"]),float(x["shape_pt_lon"])) for x in full]
-        assert abs(coords[-1][0]-long_times[stop_order[-1]])<.02
-        end=long_times[short_order[-1]]
-        clipped=[p for p in coords if p[0]<end]
-        # The short route ends at the canonical shared Carare stop, on the
-        # same rail path. Source archived stop position is already projected.
-        last=long_st[short_order[-1]]
-        clipped.append((end,float(last["stop_lat"]),float(last["stop_lon"])))
-        short_length=max(float(x["shape_dist_traveled"]) for x in read(short,"shapes.txt") if x["shape_id"]=="UIS-3-0")
-        assert abs(end-short_length)<200
-    start=datetime.now(ZoneInfo("America/Bogota")).date()
+    snapshot=json.loads(a.snapshot.read_text())
+    stops=snapshot["stops"]
+    long_st={x["stop_id"]:x for x in stops}
+    stop_order=[x["stop_id"] for x in stops]
+    short_order=snapshot["short_order"]
+    assert len(long_st)==len(stop_order)==16 and len(short_order)==10 and short_order==stop_order[:10]
+    long_times={x["stop_id"]:x["distance_m"] for x in stops}
+    coords=[tuple(x) for x in snapshot["shape"]]
+    assert len(coords)>2 and coords[0][0]==0 and all(b[0]>a[0] for a,b in zip(coords,coords[1:]))
+    assert abs(coords[-1][0]-long_times[stop_order[-1]])<.02
+    end=long_times[short_order[-1]]
+    clipped=[p for p in coords if p[0]<end]
+    last=long_st[short_order[-1]]
+    clipped.append((end,float(last["stop_lat"]),float(last["stop_lon"])))
+    assert abs(end-snapshot["independent_short_length_m"])<200
+    start=a.start_date or datetime.now(ZoneInfo("America/Bogota")).date()
     yr,mon=divmod(start.year*12+start.month-1+3,12);mon+=1
     finish=date(yr,mon,min(start.day,monthrange(yr,mon)[1]))
     tables={

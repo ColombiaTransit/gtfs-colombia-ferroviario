@@ -9,3 +9,8 @@ Research and reproducible GTFS for Colombian public passenger rail. Initial focu
 - `.github/workflows/rail-research.yml`: tests and downloads UPIT data to a review artifact (no publication of raw data until terms reviewed).
 
 No GTFS published yet. Infrastructure, permits, operation evidence, and actual passenger stops must be distinguished. First candidate: Barrancabermeja–Puerto Berrío, subject to current service evidence. GTFS route_type=2.
+
+## Current research workflows
+- `two-route-scenario.yml`: repeatable two-route hypothesis with reviewed geometry, quality checks and MobilityData validation. No official release.
+- `rail-operations.yml`: monthly Supertransporte reporting analysis, including holidays and coordinate comparison. No automatic GTFS changes.
+- `tourist-rail.yml`: independent tourist rail schedules and geometry.

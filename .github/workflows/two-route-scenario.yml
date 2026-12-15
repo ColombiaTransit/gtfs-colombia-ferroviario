@@ -4,12 +4,18 @@ on:
   pull_request:
     paths:
       - 'scripts/build_two_route_scenario.py'
+      - 'scripts/check_two_route_quality.py'
+      - 'scripts/export_southern_geometry.py'
+      - 'research/coopsercol/southern_geometry.json'
       - 'research/coopsercol/two_route_scenario.json'
       - '.github/workflows/two-route-scenario.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/build_two_route_scenario.py'
+      - 'scripts/check_two_route_quality.py'
+      - 'scripts/export_southern_geometry.py'
+      - 'research/coopsercol/southern_geometry.json'
       - 'research/coopsercol/two_route_scenario.json'
       - '.github/workflows/two-route-scenario.yml'
 permissions:
@@ -24,15 +30,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch explicitly selected validated archive
+      - name: Bootstrap reviewed geometry snapshot (one-time)
+        if: ${{ hashFiles('research/coopsercol/southern_geometry.json') == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh run download 49499203859 --repo "$GITHUB_REPOSITORY" -n coopsercol-historical-scenario -D out/archive
           test -s out/archive/COOPSERCOL_2017_HISTORICAL_SCENARIO.gtfs.zip
           test -s out/archive/COOPSERCOL_2017_CARARE_HISTORICAL.gtfs.zip
+          python scripts/export_southern_geometry.py --archive out/archive --out research/coopsercol/southern_geometry.json --emit
       - name: Build common-stop two-route hypothesis
-        run: python scripts/build_two_route_scenario.py --archive out/archive
+        run: python scripts/build_two_route_scenario.py
+      - name: Check geometry, shared stop order and estimated times
+        run: python scripts/check_two_route_quality.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

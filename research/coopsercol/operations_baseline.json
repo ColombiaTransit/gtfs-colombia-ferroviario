@@ -1,0 +1,35 @@
+{
+  "source_run": 49505728711,
+  "rows": 5691,
+  "latest_operation_date": "2026-06-30",
+  "od_pairs": [
+    [
+      "BARRANCABERMEJA",
+      "GARCIA CADENA"
+    ],
+    [
+      "BARRANCABERMEJA",
+      "PUERTO BERRIO"
+    ],
+    [
+      "BARRANCABERMEJA",
+      "PUERTO PARRA"
+    ],
+    [
+      "BARRANCABERMEJA",
+      "PUERTO WILCHES KILOMETRO 16"
+    ],
+    [
+      "PUERTO BERRIO",
+      "BARRANCABERMEJA"
+    ],
+    [
+      "PUERTO PARRA",
+      "BARRANCABERMEJA"
+    ],
+    [
+      "PUERTO WILCHES KILOMETRO 16",
+      "BARRANCABERMEJA"
+    ]
+  ]
+}
