@@ -1,0 +1,62 @@
+name: Tourist rail research
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'research/tourist_rail/**'
+      - 'scripts/build_tourist_rail.py'
+      - '.github/workflows/tourist-rail.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/tourist_rail/**'
+      - 'scripts/build_tourist_rail.py'
+      - '.github/workflows/tourist-rail.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check timetable evidence
+        run: python scripts/build_tourist_rail.py --check
+      - name: Install geometry and holiday dependencies
+        run: pip install 'networkx>=3,<4' 'shapely>=2,<3' holidays
+      - name: Build research feeds with rail shapes
+        env:
+          OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
+        run: python scripts/build_tourist_rail.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate all three feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo MobilityData/gtfs-validator --pattern '*-cli.jar' --output validator.jar
+          for feed in out/tourist/*.gtfs.zip; do
+            name="$(basename "$feed" .gtfs.zip)"
+            java -jar validator.jar -i "$feed" -o "out/tourist/validation/$name"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          reports=list(Path("out/tourist/validation").glob("*/report.json"))
+          assert len(reports)==3, reports
+          for p in reports:
+              notices=json.loads(p.read_text()).get("notices",[])
+              print("Tourist validator",p.parent.name,[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
+              assert not any(n.get("severity")=="ERROR" for n in notices), p
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tourist-rail-research-only
+          path: out/tourist/
+          if-no-files-found: warn
