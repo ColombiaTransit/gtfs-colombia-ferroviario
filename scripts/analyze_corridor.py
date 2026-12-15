@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 import networkx as nx
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, shape, box
-from shapely.ops import transform, unary_union
+from shapely.ops import transform, unary_union, substring
 
 ROOT=Path(__file__).resolve().parents[1]
 BBOX=(6.40,-74.70,7.85,-73.45)
@@ -77,7 +77,7 @@ def main():
         inventory.append(row)
         if area.covers(pt): candidates.append((row,labels))
     csvout(out/"upit_station_inventory.csv",inventory,["source","id","names","lon","lat"])
-    graph=nx.Graph(); coords={}; rails=[]
+    graph=nx.Graph(); coords={}; rails=[]; bridge_nodes=[]
     for e in osm["elements"]:
         tags=e.get("tags",{})
         if e["type"]=="way" and tags.get("railway") in ("rail","light_rail","narrow_gauge"):
@@ -90,7 +90,13 @@ def main():
             for a,b in zip(nodes,nodes[1:]):
                 weight=math.dist(xy(*coords[a]),xy(*coords[b]))
                 if weight>0: graph.add_edge(a,b,weight=weight*(1.4 if tags.get("service") else 1))
-            if len(points)>1: rails.append(LineString(points))
+            if len(points)>1:
+                rail=LineString(points); rails.append(rail)
+                # The video locates the boarding point before Puente Monumental,
+                # not at the historic town station building. Identify the rail bridge
+                # from OSM tags and the published bridge reference location.
+                if tags.get("bridge") not in (None,"no") and transform(xy,rail).distance(Point(xy(-74.4003889,6.4822222)))<550:
+                    bridge_nodes.extend(nodes)
         if tags.get("railway") in ("station","halt","stop","platform") or tags.get("train")=="yes":
             labels=[tags[k] for k in ("name","official_name","alt_name","old_name","name:es") if tags.get(k)]
             if not labels: continue
@@ -135,15 +141,33 @@ def main():
     official_union=unary_union(official) if official else None
     routes=[("R01-grecia","grecia"),("R01-puerto-berrio","puerto-berrio"),("R02","carare"),("R03","san-rafael")]
     result=[]; features=[]; projected=[]
+    bridge_west=min(set(bridge_nodes),key=lambda n:coords[n][0]) if bridge_nodes else None
     for rid,end in routes:
         possible=[]
         for a in options["barrancabermeja"][:5]:
             for b in options[end][:5]:
                 try:
-                    path=nx.shortest_path(graph,a["track_node"],b["track_node"],weight="weight")
+                    if end=="puerto-berrio":
+                        # Actual 2023 journey includes Grecia to reverse the vehicle.
+                        # Preserve both traversals of repeated track.
+                        via=options["grecia"][0]["track_node"] if options["grecia"] else None
+                        if via is None: continue
+                        first=nx.shortest_path(graph,a["track_node"],via,weight="weight")
+                        terminal=bridge_west if bridge_west is not None else b["track_node"]
+                        second=nx.shortest_path(graph,via,terminal,weight="weight")
+                        if len(second)<2: continue
+                        path=first+second[1:]
+                        line=LineString([coords[n] for n in path]); metric=transform(xy,line)
+                        if bridge_west is not None:
+                            second_len=transform(xy,LineString([coords[n] for n in second])).length
+                            if second_len<=100: continue
+                            metric=substring(metric,0,metric.length-100)
+                            line=LineString([(x/SX,y/SY) for x,y in metric.coords])
+                    else:
+                        path=nx.shortest_path(graph,a["track_node"],b["track_node"],weight="weight")
+                        if len(path)<2: continue
+                        line=LineString([coords[n] for n in path]); metric=transform(xy,line)
                 except nx.NetworkXNoPath: continue
-                if len(path)<2: continue
-                line=LineString([coords[n] for n in path]); metric=transform(xy,line)
                 if metric.length<1000: continue
                 # Reject a municipality match or a nearby but different terminal.
                 if end=="puerto-berrio" and math.dist(xy(b["lon"],b["lat"]),xy(-74.40094,6.48643))>1800: continue
@@ -157,7 +181,10 @@ def main():
         sample=[metric.interpolate(d) for d in range(0,int(metric.length)+1,250)]
         distances=sorted(p.distance(official_union) for p in sample) if official_union and not official_union.is_empty else []
         r={"route_id":rid,"status":"geometry_candidate","length_km":round(metric.length/1000,3),
-           "origin":a["id"],"destination":b["id"],"destination_source":b["source"],"destination_track_snap_m":b["track_distance_m"],"upit_median_offset_m":round(distances[len(distances)//2],1) if distances else None,
+           "origin":a["id"],"destination":b["id"],"destination_source":b["source"],"destination_track_snap_m":b["track_distance_m"],
+           "origin_track_coordinates":list(line.coords[0]),"destination_track_coordinates":list(line.coords[-1]),
+           "via_grecia":end=="puerto-berrio",
+           "terminal_method":("100m before OSM rail bridge; video-based estimate" if bridge_west is not None else "track node near historic station; approximate") if end=="puerto-berrio" else "matched station","upit_median_offset_m":round(distances[len(distances)//2],1) if distances else None,
            "upit_p95_offset_m":round(distances[int(.95*(len(distances)-1))],1) if distances else None}
         result.append(r)
         features.append({"type":"Feature","properties":r,"geometry":{"type":"LineString","coordinates":list(line.coords)}})

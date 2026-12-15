@@ -42,6 +42,33 @@ jobs:
         env:
           OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
         run: python scripts/analyze_corridor.py
+      - name: Build research-only endpoint GTFS
+        run: python scripts/build_coopsercol_candidate.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate research candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo MobilityData/gtfs-validator --pattern '*-cli.jar' --output validator.jar
+          java -jar validator.jar -i out/candidate/COOPSERCOL_RESEARCH.gtfs.zip -o out/candidate/validation
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("out/candidate/validation/report.json").read_text())
+          notices=report.get("notices",[])
+          errors=[n for n in notices if n.get("severity")=="ERROR"]
+          print("Validator:",[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
+          if errors: raise SystemExit("Candidate has validation errors")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coopsercol-gtfs-research-only
+          path: out/candidate/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
