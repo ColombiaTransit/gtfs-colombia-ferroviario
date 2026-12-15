@@ -27,8 +27,8 @@ def main():
     f=next((x for x in json.loads(a.geometry.read_text())["features"] if x["properties"]["route_id"]=="R01-puerto-berrio"),None)
     if f is None: raise SystemExit("No continuous long route")
     props=f["properties"]; coords=f["geometry"]["coordinates"]
-    if not props.get("via_grecia") or not 112<=props["length_km"]<=125:
-        raise SystemExit("Long route must include Grecia and agree broadly with historic 117 km")
+    if props.get("via_grecia") or not 105<=props["length_km"]<=115:
+        raise SystemExit("Passenger candidate must use direct route consistent with UIS 2017 110 km")
     a.out.mkdir(parents=True,exist_ok=True)
     start=datetime.now(ZoneInfo("America/Bogota")).date()
     yr,mon=divmod(start.year*12+start.month-1+3,12);mon+=1

@@ -44,6 +44,16 @@ jobs:
         run: python scripts/analyze_corridor.py
       - name: Locate official PK references and local kilometer search intervals
         run: python scripts/locate_rail_pk.py
+      - name: Search official IGAC geographic names near historical stops
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          if python scripts/find_igac_toponyms.py; then echo success > out/corridor/igac_status.txt; else echo failed > out/corridor/igac_status.txt; exit 1; fi
+      - name: Cross-check DANE SISE rural school locations
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          if python scripts/find_dane_school_locations.py; then echo success > out/corridor/dane_status.txt; else echo failed > out/corridor/dane_status.txt; exit 1; fi
       - name: Build research-only endpoint GTFS
         run: python scripts/build_coopsercol_candidate.py
       - uses: actions/setup-java@v4
