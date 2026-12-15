@@ -33,3 +33,4 @@ udca_2019,Universidad UDCA,2019,https://repository.udca.edu.co/bitstream/11158/2
 cafaba_recreation,CAFABA,,https://www.cafaba.com.co/recreacion/,recreation centre in San Silvestre on road to El Llanito,verified
 penjamo_gazetteer,Mapcarta,,https://mapcarta.com/es/19690764,OSM locality point not necessarily at track,verified
 barranca_health,ESE Barrancabermeja,2022,https://esebarrancabermeja.gov.co/antigua-ese-2022/bienvenidos-al-centro-de-salud-el-llanito/,confirms Campo Gala Penjamo and El Rodeo localities,verified
+dane_sise,DANE,,https://geoportal.dane.gov.co/mparcgis/rest/services/Hosted/MapaAnalisisEspacialCDGE/FeatureServer/0,georeferenced educational establishments; no confirmed boarding locations,metadata_verified

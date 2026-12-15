@@ -8,7 +8,13 @@ import unicodedata
 from pathlib import Path
 from shapely.geometry import Point, shape, mapping
 from shapely.ops import transform
-from import_upit import fetch
+from urllib.parse import urlencode
+from urllib.request import urlopen, Request
+def fetch(url, params):
+    with urlopen(Request(url+"?"+urlencode(params),headers={"User-Agent":"ColombiaTransit rail research"}),timeout=30) as r:
+        data=json.load(r)
+    if "error" in data: raise ValueError(str(data["error"]))
+    return data
 from locate_rail_pk import xy,ll
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,7 +37,9 @@ def read(p):
 
 def download():
     query=LAYER+"/query"
-    params={"where":"1=1","geometry":"-74.50,6.43,-73.52,7.65","geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects"}
+    terms=["CAFABA","BOHORQUEZ","BOHÓRQUEZ","REPRESA","GALA","RANCHO NUEVO","PENJAMO","PÉNJAMO","RODEO","ASTILLEROS","JERINGA","GARCIA CADENA","GARCÍA CADENA","COLORADA","OPON","OPÓN","VALENZUELA","KILOMETRO","KILÓMETRO","KM","CARRILERA"]
+    where=" OR ".join("UPPER("+field+") LIKE '%"+term+"%'" for term in terms for field in ("NGNPrincip","NGNAlterno"))
+    params={"where":where,"geometry":"-74.50,6.43,-73.52,7.65","geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects"}
     ids=fetch(query,{**params,"returnIdsOnly":"true","f":"json"})
     expected=sorted(set(ids["objectIds"]))
     features=[]
@@ -40,7 +48,7 @@ def download():
         r=fetch(query,{"objectIds":",".join(map(str,batch)),"outFields":"OBJECTID,NGIdentif,NGNPrincip,NGNAlterno,NGCategori,NGSubcateg,NGEstado,NGFuente","returnGeometry":"true","returnZ":"false","outSR":4326,"f":"geojson"})
         if r.get("type")!="FeatureCollection": raise ValueError("Invalid IGAC GeoJSON")
         features.extend(r["features"])
-    if sorted(f["properties"]["OBJECTID"] for f in features)!=expected or not expected: raise ValueError("Incomplete IGAC object IDs")
+    if sorted(f["properties"]["OBJECTID"] for f in features)!=expected: raise ValueError("Incomplete IGAC object IDs")
     return features
 
 def main():
