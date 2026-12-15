@@ -1,0 +1,31 @@
+name: COOPSERCOL operational statistics
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/research_rail_operations.py'
+      - '.github/workflows/rail-operations.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/research_rail_operations.py'
+      - '.github/workflows/rail-operations.yml'
+permissions:
+  contents: read
+jobs:
+  operations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch Supertransporte records and summarize municipal OD
+        run: python scripts/research_rail_operations.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coopsercol-operational-statistics
+          path: out/operations/
+          if-no-files-found: warn
