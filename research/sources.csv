@@ -34,3 +34,6 @@ cafaba_recreation,CAFABA,,https://www.cafaba.com.co/recreacion/,recreation centr
 penjamo_gazetteer,Mapcarta,,https://mapcarta.com/es/19690764,OSM locality point not necessarily at track,verified
 barranca_health,ESE Barrancabermeja,2022,https://esebarrancabermeja.gov.co/antigua-ese-2022/bienvenidos-al-centro-de-salud-el-llanito/,confirms Campo Gala Penjamo and El Rodeo localities,verified
 dane_sise,DANE,,https://geoportal.dane.gov.co/mparcgis/rest/services/Hosted/MapaAnalisisEspacialCDGE/FeatureServer/0,georeferenced educational establishments; no confirmed boarding locations,metadata_verified
+mintic_2019_km28,MinTIC,2019-10-10,https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/8_RESOLUCIONES/RESOLUCIONES%202019/MTIC%20Resoluci%C3%B3n%202752%20de%202019%20%28Establece%20permisos%20de%20uso%20del%20espectro%20radioel%C3%A9ctrico%20a%20nivel%20nacional%29.pdf,locality 5135 La Carrilera-KM 28 lat 6.564857959 lon -74.1782577; not boarding coordinates,table_text_verified
+divipola_km28,MinCIT,,https://servicios.mincit.gov.co/caracterizacion/tparam_divipola_list.php?goto=303,official locality code 68190019,verified
+cimitarra_pdm_2008,Cimitarra,2008,https://es.scribd.com/document/376426144/PMD-Cimitarra-2008-2011,distinguishes road KM28 and railway KM28; railway KM32 locality,secondary_copy

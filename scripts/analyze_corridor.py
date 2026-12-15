@@ -142,7 +142,7 @@ def main():
         g=shape(f["geometry"])
         if g.intersects(area): official.append(transform(xy,g.intersection(area)))
     official_union=unary_union(official) if official else None
-    routes=[("R01-grecia","grecia"),("R01-puerto-berrio","puerto-berrio"),("R02","carare"),("R03","san-rafael")]
+    routes=[("R01-grecia","grecia"),("R01-puerto-berrio","puerto-berrio"),("R01-puerto-berrio-maneuver","puerto-berrio"),("R02","carare"),("R03","san-rafael")]
     result=[]; features=[]; projected=[]
     bridge_west=min(set(bridge_nodes),key=lambda n:coords[n][0]) if bridge_nodes else None
     for rid,end in routes:
@@ -151,19 +151,23 @@ def main():
             for b in options[end][:5]:
                 try:
                     if end=="puerto-berrio":
-                        # Actual 2023 journey includes Grecia to reverse the vehicle.
-                        # Preserve both traversals of repeated track.
-                        via=options["grecia"][0]["track_node"] if options["grecia"] else None
-                        if via is None: continue
-                        first=nx.shortest_path(graph,a["track_node"],via,weight="weight")
                         terminal=bridge_west if bridge_west is not None else b["track_node"]
-                        second=nx.shortest_path(graph,via,terminal,weight="weight")
-                        if len(second)<2: continue
-                        path=first+second[1:]
+                        # 2017 passenger corridor is 110 km. The 2023 video describes
+                        # a reversal trip in preparation for return service; passenger
+                        # carriage on that detour is not established.
+                        if rid.endswith("-maneuver"):
+                            via=options["grecia"][0]["track_node"] if options["grecia"] else None
+                            if via is None: continue
+                            first=nx.shortest_path(graph,a["track_node"],via,weight="weight")
+                            second=nx.shortest_path(graph,via,terminal,weight="weight")
+                            if len(second)<2: continue
+                            path=first+second[1:]
+                        else:
+                            path=nx.shortest_path(graph,a["track_node"],terminal,weight="weight")
+                        if len(path)<2: continue
                         line=LineString([coords[n] for n in path]); metric=transform(xy,line)
                         if bridge_west is not None:
-                            second_len=transform(xy,LineString([coords[n] for n in second])).length
-                            if second_len<=100: continue
+                            if metric.length<=100: continue
                             metric=substring(metric,0,metric.length-100)
                             line=LineString([(x/SX,y/SY) for x,y in metric.coords])
                     else:
@@ -186,7 +190,7 @@ def main():
         r={"route_id":rid,"status":"geometry_candidate","length_km":round(metric.length/1000,3),
            "origin":a["id"],"destination":b["id"],"destination_source":b["source"],"destination_track_snap_m":b["track_distance_m"],
            "origin_track_coordinates":list(line.coords[0]),"destination_track_coordinates":list(line.coords[-1]),
-           "via_grecia":end=="puerto-berrio",
+           "via_grecia":rid.endswith("-maneuver"),"passenger_shape_status":"operational_maneuver_alternative" if rid.endswith("-maneuver") else "research_candidate",
            "terminal_method":("100m before OSM rail bridge; video-based estimate" if bridge_west is not None else "track node near historic station; approximate") if end=="puerto-berrio" else "matched station","upit_median_offset_m":round(distances[len(distances)//2],1) if distances else None,
            "upit_p95_offset_m":round(distances[int(.95*(len(distances)-1))],1) if distances else None}
         result.append(r)

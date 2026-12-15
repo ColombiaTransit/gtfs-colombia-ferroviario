@@ -79,10 +79,30 @@ def main():
             # Search intervals ONLY, not exact locations.
             local_zero_min=354.148-28
             local_zero_max=354.148-19
+            # MinTIC Res. 2752/2019, table locality 5135, coordinates of the
+            # named settlement (not a platform). Independently project it onto rail.
+            loc=Point(xy(-74.1782577,6.564857959))
+            offset=line.distance(loc); along=line.project(loc)
+            observed_pk=None
+            for (p0,d0),(p1,d1) in zip(anchors,anchors[1:]):
+                if d0<=along<=d1:
+                    observed_pk=p0+(p1-p0)*(along-d0)/(d1-d0)
+                    break
+            narrowed=False
+            if observed_pk is not None and offset<=500:
+                zero=observed_pk-28
+                if local_zero_min<=zero<=local_zero_max:
+                    # +/- 1 km is an explicit modelling scenario, not a confidence interval;
+                    # named localities and historic kilometer labels may not coincide.
+                    local_zero_min=max(local_zero_min,zero-1)
+                    local_zero_max=min(local_zero_max,zero+1)
+                    narrowed=True
+                print("KM28 official locality offset_m",round(offset,1),"projected_PK",round(observed_pk,3),"zero_hypothesis",round(zero,3),"narrowed",narrowed)
             for km in (38,32,28,19):
                 a,b=local_zero_min+km,local_zero_max+km
                 if not lo<=a<=b<=hi: continue
-                add(f"km{km}",(a+b)/2,"local_km_hypothesis","stop_order_bounded_search_interval","uis_2017",round(a,3),round(b,3))
+                mid=observed_pk if narrowed and km==28 else (a+b)/2
+                add(f"km{km}",mid,"local_km_hypothesis","mintic_locality_conditioned_interval" if narrowed else "stop_order_bounded_search_interval","mintic_2019_km28" if narrowed else "uis_2017",round(a,3),round(b,3))
     write(OUT/"rail_pk_candidates.csv",points,["station_id","corridor","pk_km","kind","method","source_id","lon","lat","distance_along_km","min_pk_km","max_pk_km","status"])
     write(OUT/"rail_pk_calibration.csv",calibrations,["corridor","station_id","pk_km","source","offset_m","nominal_residual_m"])
     (OUT/"rail_pk_candidates.geojson").write_text(json.dumps({"type":"FeatureCollection","features":geom},ensure_ascii=False,indent=2))

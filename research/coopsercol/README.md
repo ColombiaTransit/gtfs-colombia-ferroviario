@@ -59,3 +59,10 @@ Martelo Bolívar (2019), UDCA, Table 9 places KM28, KM32 and KM38 within Cimitar
 
 ### Independent school-location check
 DANE SISE provides georeferenced school records with names and addresses. The importer selects corridor municipalities, matches historical stop names, and reports original and projected coordinates, offsets and kilometer consistency. A school is only a locality clue; even a matching name does not establish a boarding point. IGAC queries are restricted by name to reduce download size. Both optional sources report failures independently, without blocking the established endpoint candidate validation.
+
+## Follow-up: KM28 and passenger geometry
+MinTIC Resolución 2752 (10 October 2019), annex locality 5135, gives La Carrilera-KM 28 (Cimitarra) at 6.564857959, -74.1782577. MinCIT lists DIVIPOLA 68190019. Municipal planning distinguishes the road KM28 from railway KM28 and KM32. The official settlement coordinate is projected onto the calibrated rail path and, only if within 500 m and consistent with the earlier bounds, used to narrow a conditional search scenario for the other local kilometer names. The +/-1 km local-zero scenario is not a statistical confidence interval or verified stop; keep the prior broad bounds if the test fails.
+
+Correction to prior geometry interpretation: UIS 2017 printed page 25 explicitly describes the passenger corridor Barrancabermeja–Puerto Berrío as 110 km. The 2023 video RfoFZ0cnN00 describes a Puerto Berrío–Grecia–Puerto Berrío reversal in preparation for the return service, not confirmed passenger movement on the detour. The candidate now uses the direct route to the approximate bridge-area terminal; the Grecia detour remains a separate research geometry. The historical 117 km ANI report is retained as conflicting evidence. Do not treat either terminal position or schedule as verified.
+
+The first IGAC and DANE SISE network queries returned non-JSON and HTTP 403 (Forbidden Bots) respectively in GitHub Actions. Those optional sources are not evidence of a successful import. No bypass attempted.
