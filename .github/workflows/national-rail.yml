@@ -1,0 +1,102 @@
+name: National rail research
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/build_national_rail.py'
+      - 'scripts/build_tourist_offline.py'
+      - 'scripts/export_tourist_geometry.py'
+      - 'scripts/model_coopsercol_operations.py'
+      - 'scripts/survey_additional_rail.py'
+      - 'research/tourist_rail/**'
+      - 'research/coopsercol/**'
+      - '.github/workflows/national-rail.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_national_rail.py'
+      - 'scripts/build_tourist_offline.py'
+      - 'scripts/model_coopsercol_operations.py'
+      - 'scripts/survey_additional_rail.py'
+      - 'research/tourist_rail/**'
+      - 'research/coopsercol/**'
+      - '.github/workflows/national-rail.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research dependencies
+        run: pip install 'holidays>=0.60,<1' 'python-dateutil>=2.9,<3'
+      - name: Bootstrap tourist geometry snapshot
+        if: ${{ hashFiles('research/tourist_rail/geometry_snapshot.json') == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49504750719 -n tourist-rail-research-only -D out/tourist_archive
+          python scripts/export_tourist_geometry.py --archive out/tourist_archive --emit
+      - name: Build dated tourist feeds and COOPSERCOL research scenario
+        run: |
+          python scripts/build_tourist_offline.py
+          python scripts/build_two_route_scenario.py
+          python scripts/model_coopsercol_operations.py
+          python scripts/build_national_rail.py --coopsercol out/two_route_scenario/COOPSERCOL_TWO_ROUTE_HYPOTHESIS.gtfs.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate national research feed and active tourist feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo MobilityData/gtfs-validator --pattern '*-cli.jar' --output validator.jar
+          shopt -s nullglob
+          for feed in out/national/*.gtfs.zip out/tourist_offline/*.gtfs.zip; do
+            name="$(basename "$feed" .gtfs.zip)"
+            java -jar validator.jar -i "$feed" -o "out/national/validation/$name"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          reports=list(Path("out/national/validation").glob("*/report.json"))
+          assert reports
+          for p in reports:
+              notices=json.loads(p.read_text()).get("notices",[])
+              print("National validator",p.parent.name,[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
+              assert not any(n.get("severity")=="ERROR" for n in notices), p
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: national-rail-research-not-for-publication
+          path: |
+            out/national/
+            out/tourist_offline/
+            out/rail_model/
+          if-no-files-found: warn
+  additional-survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'networkx>=3,<4' 'shapely>=2,<3'
+      - name: Review mapped Paz del Río and Brujitas corridors
+        env:
+          OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
+        run: python scripts/survey_additional_rail.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: additional-rail-corridor-review
+          path: out/rail_survey/
+          if-no-files-found: warn

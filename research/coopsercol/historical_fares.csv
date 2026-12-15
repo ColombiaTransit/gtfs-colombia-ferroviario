@@ -1,0 +1,4 @@
+source_id,year,route_or_scope,min_cop,max_cop,status,url
+ani_2019,2019,Barrancabermeja–Puerto Berrío,19000,19000,historical,https://wwwold.ani.gov.co/en-colombia-cada-ano-cerca-de-670-mil-personas-usan-el-tren-como-medio-de-transporte
+digame_2021,2021,Destination-dependent fares,3000,26000,historical_range_not_matrix,https://www.digame.com.co/amp/ferrobus-es-puesto-en-funcionamiento-cubriendo-la-ruta-barrancabermeja-puerto-berrio/
+vanguardia_2021,2021,Destination-dependent fares,3000,26000,historical_range_not_matrix,https://www.vanguardia.com/santander/barrancabermeja/2021/01/09/arranco-el-ferrobus-entre-barrancabermeja-y-puerto-berrio/

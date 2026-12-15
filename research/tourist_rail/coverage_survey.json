@@ -1,0 +1,113 @@
+{
+  "as_of": "2026-12-15",
+  "status": "research_only",
+  "groups": [
+    {
+      "id": "pazdelrio",
+      "bbox": "5.74,-72.94,6.01,-72.71",
+      "allow_disused": false,
+      "stops": [
+        {
+          "id": "nazareth",
+          "name": "Nazareth / Fernández",
+          "lat": 5.76791,
+          "lon": -72.8955,
+          "kind": "locality_search_anchor_only",
+          "max_offset_m": 800,
+          "source": "https://mapcarta.com/es/W1006019639",
+          "note": "Casa de la Cultura, NOT railway station. Official portfolio distinguishes Nazareth and Belencito. Named Fernández alias: https://www.boyacaradio.com/noticia.php?id=55010"
+        },
+        {
+          "id": "corrales",
+          "name": "Corrales",
+          "lat": 5.83335,
+          "lon": -72.84199,
+          "kind": "OSM_station_building",
+          "max_offset_m": 150,
+          "source": "https://www.openstreetmap.org/way/1017227981"
+        },
+        {
+          "id": "paz-de-rio",
+          "name": "Paz de Río / Peña Blanca",
+          "lat": 5.98628,
+          "lon": -72.74666,
+          "kind": "OSM_station_candidate",
+          "max_offset_m": 150,
+          "source": "https://www.openstreetmap.org/node/1193619909"
+        }
+      ],
+      "paths": [
+        [
+          "nazareth",
+          "corrales"
+        ],
+        [
+          "corrales",
+          "paz-de-rio"
+        ]
+      ],
+      "evidence": [
+        "https://www.pazdelrio.com.co/wp-content/uploads/2025/10/portafolio_tren.pdf",
+        "https://www.ticketsgyp.com/events/tren-de-la-vida-y-la-esperanza-boyaca-magica-navidad-sobre-rieles-2026-12-08-16-30-00-0500",
+        "https://boyaca7dias.com.co/2026/11/26/todo-listo-para-que-arranque-la-navidad-con-el-tren-de-la-vida-y-la-esperanza/"
+      ],
+      "notes": "Nazareth exact boarding point unknown; do not identify nearest track as station. Official portfolio shows Nazareth distinct from Belencito and private corridor 32 km."
+    },
+    {
+      "id": "brujitas",
+      "bbox": "3.82,-76.95,3.90,-76.83",
+      "allow_disused": true,
+      "stops": [
+        {
+          "id": "cordoba",
+          "name": "Córdoba",
+          "lat": 3.87596,
+          "lon": -76.92866,
+          "max_offset_m": 150,
+          "kind": "OSM_station",
+          "source": "https://www.openstreetmap.org/node/12644661895"
+        },
+        {
+          "id": "san-cipriano",
+          "name": "San Cipriano",
+          "lat": 3.8412,
+          "lon": -76.8989,
+          "max_offset_m": 400,
+          "kind": "village_reference_not_boarding",
+          "source": "https://www.openstreetmap.org/node/703512918"
+        },
+        {
+          "id": "zaragoza",
+          "name": "Zaragoza",
+          "lat": 3.85768,
+          "lon": -76.85053,
+          "max_offset_m": 400,
+          "kind": "ticket_office_search_anchor",
+          "source": "https://www.openstreetmap.org/node/4591197290"
+        }
+      ],
+      "paths": [
+        [
+          "cordoba",
+          "san-cipriano"
+        ],
+        [
+          "zaragoza",
+          "san-cipriano"
+        ]
+      ],
+      "evidence": [
+        "https://www.sanciprianoreserva.com/como-llegar-a-san-cipriano/",
+        "https://turismovalledelcauca.com/reserva-natural-san-cipriano/",
+        "https://divulgacion.minciencias.gov.co/buenaventura-atrapa-a-turistas-cientificos-exploradores-en-san-cipriano"
+      ],
+      "service_window": "06:00–18:00 (secondary local guide)",
+      "journey_minutes": [
+        15,
+        20
+      ],
+      "fare_cop_oneway": 12500,
+      "notes": "Local guide describes Córdoba only; Zaragoza documented independently. Demand-driven dispatch, actual headway and operator legal name not confirmed; no GTFS frequencies invented. Disused railway tags may still describe physical brujita rail, not conventional train operation."
+    }
+  ]
+}
