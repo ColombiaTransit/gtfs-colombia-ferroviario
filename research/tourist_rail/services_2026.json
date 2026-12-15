@@ -1,0 +1,399 @@
+{
+  "as_of": "2026-12-15",
+  "sources": {
+    "sabana": "https://turistren.com.co/preguntas-frecuentes/",
+    "sabana_days": "https://turistren.com.co/",
+    "sabana_navidad": "https://turistren.com.co/tren-navidad/",
+    "boyaca": "https://www.tuboleta.com/es/eventos/tren-navideno-boyaca-2026",
+    "boyaca_gov": "https://www.boyaca.gov.co/toda-colombia-invitada-a-recorrer-boyaca-en-tren-esta-navidad/",
+    "pazdelrio": "https://caracol.com.co/2026/12/06/tren-de-la-vida-y-la-esperanza-regresa-a-boyaca-conozca-rutas-horarios-y-precios-para-navidad/",
+    "pazdelrio_gov": "https://situr.boyaca.gov.co/pst/fundacion-acerias-pazdelrio-tren-turistico-de-boyaca/"
+  },
+  "stops": [
+    {
+      "id": "gran-estacion",
+      "name": "Gran Estación",
+      "lat": 4.648994605275174,
+      "lon": -74.10198771838998,
+      "source": "https://turistren.com.co/planifica-tu-viaje/",
+      "kind": "operator_map"
+    },
+    {
+      "id": "usaquen",
+      "name": "Estación Usaquén",
+      "lat": 4.69063,
+      "lon": -74.03803,
+      "source": "https://www.openstreetmap.org/node/9439042609",
+      "kind": "OSM_station"
+    },
+    {
+      "id": "zipaquira",
+      "name": "Estación Zipaquirá",
+      "lat": 5.02174,
+      "lon": -74.00122,
+      "source": "https://www.openstreetmap.org/way/542143256",
+      "kind": "OSM_station_building"
+    },
+    {
+      "id": "la-caro",
+      "name": "Estación La Caro",
+      "lat": 4.85942,
+      "lon": -74.02755,
+      "source": "https://www.openstreetmap.org/way/611736456",
+      "kind": "OSM_station_building"
+    },
+    {
+      "id": "paipa",
+      "name": "Estación Paipa",
+      "lat": 5.77893,
+      "lon": -73.12156,
+      "source": "https://www.openstreetmap.org/node/9439081421",
+      "kind": "OSM_station"
+    },
+    {
+      "id": "duitama",
+      "name": "Estación Duitama",
+      "lat": 5.82406,
+      "lon": -73.03224,
+      "source": "https://www.openstreetmap.org/node/9439081422",
+      "kind": "OSM_station"
+    },
+    {
+      "id": "sogamoso",
+      "name": "Estación Sogamoso",
+      "lat": 5.72385,
+      "lon": -72.92951,
+      "source": "https://www.openstreetmap.org/node/2549748574",
+      "kind": "OSM_station"
+    }
+  ],
+  "services": [
+    {
+      "id": "sabana",
+      "agency": "turistren",
+      "name": "Tren de la Sabana",
+      "source": "sabana",
+      "calendar": {
+        "start": "2026-12-15",
+        "end": "2027-03-15",
+        "weekdays": [
+          5,
+          6
+        ],
+        "holiday_country": "CO",
+        "exclude": [],
+        "status": "rolling research horizon; public weekends and holidays; special-date changes unverified"
+      },
+      "fare": {
+        "adult_cop": 96000,
+        "reduced_cop": 90000,
+        "product": "roundtrip_only"
+      },
+      "trips": [
+        {
+          "id": "sabana-out",
+          "direction": 0,
+          "stops": [
+            [
+              "gran-estacion",
+              "08:45",
+              "08:45",
+              0,
+              1
+            ],
+            [
+              "usaquen",
+              "09:05",
+              "09:15",
+              0,
+              1
+            ],
+            [
+              "zipaquira",
+              "10:45",
+              "10:45",
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "sabana-back",
+          "direction": 1,
+          "stops": [
+            [
+              "zipaquira",
+              "15:15",
+              "15:15",
+              0,
+              1
+            ],
+            [
+              "usaquen",
+              "16:45",
+              "16:50",
+              1,
+              0
+            ],
+            [
+              "gran-estacion",
+              "17:15",
+              "17:15",
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "Round-trip ticket required. Weekday university trains are private; Estación de la Sabana is ticket office only."
+    },
+    {
+      "id": "navidad-bogota",
+      "agency": "turistren",
+      "name": "Tren de la Navidad Bogotá",
+      "source": "sabana_navidad",
+      "calendar": {
+        "start": "2026-11-27",
+        "end": "2027-01-10",
+        "weekdays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "exclude": [
+          "2026-12-24",
+          "2026-12-31",
+          "2027-01-01"
+        ],
+        "status": "published season; daily within date range assumed except explicit exclusions"
+      },
+      "fare": {
+        "adult_cop": 78000,
+        "product": "roundtrip_only"
+      },
+      "trips": [
+        {
+          "id": "navidad-bogota-circuit",
+          "direction": 0,
+          "stops": [
+            [
+              "gran-estacion",
+              "18:45",
+              "18:45",
+              0,
+              1
+            ],
+            [
+              "usaquen",
+              "19:15",
+              "20:00",
+              0,
+              1
+            ],
+            [
+              "la-caro",
+              "20:50",
+              "21:20",
+              1,
+              1
+            ],
+            [
+              "usaquen",
+              "22:10",
+              "22:15",
+              1,
+              0
+            ],
+            [
+              "gran-estacion",
+              "22:45",
+              "22:45",
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "La Caro is an excursion stop, not an independent boarding/alighting point. Usaquén 19:15 is arrival; detailed timetable confirms 20:00 departure."
+    },
+    {
+      "id": "navidad-boyaca",
+      "agency": "turistren-boyaca",
+      "name": "Tren Navideño Boyacá",
+      "source": "boyaca",
+      "calendar": {
+        "start": "2026-12-12",
+        "end": "2026-12-30",
+        "weekdays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "exclude": [
+          "2026-12-24"
+        ],
+        "status": "published season; daily within date range assumed except explicit exclusion"
+      },
+      "fare": {
+        "oneway_cop": 28000,
+        "roundtrip_cop": 56000,
+        "product": "oneway_or_roundtrip"
+      },
+      "trips": [
+        {
+          "id": "boyaca-out",
+          "direction": 0,
+          "stops": [
+            [
+              "paipa",
+              "16:30",
+              "16:30",
+              0,
+              1
+            ],
+            [
+              "duitama",
+              "17:05",
+              "18:35",
+              1,
+              1
+            ],
+            [
+              "sogamoso",
+              "19:15",
+              "19:15",
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "boyaca-back",
+          "direction": 1,
+          "stops": [
+            [
+              "sogamoso",
+              "20:45",
+              "20:45",
+              0,
+              1
+            ],
+            [
+              "duitama",
+              "21:25",
+              "21:30",
+              1,
+              1
+            ],
+            [
+              "paipa",
+              "22:05",
+              "22:05",
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "notes": "Only Paipa and Sogamoso permitted as starting points. Independent boarding and final alighting at Duitama not established; modeled conservatively as excursion stop."
+    }
+  ],
+  "pending_services": [
+    {
+      "id": "pazdelrio-luz",
+      "name": "Luz de Boyacá",
+      "operator": "Fundación Acerías Paz del Río",
+      "source": "pazdelrio",
+      "start": "2026-12-08",
+      "end": "2027-01-10",
+      "weekdays": [
+        0,
+        2,
+        3,
+        5,
+        6
+      ],
+      "exclude": [
+        "2026-12-25",
+        "2027-01-01"
+      ],
+      "stops": [
+        "Nazareth (Nobsa)",
+        "Corrales",
+        "Nazareth (Nobsa)"
+      ],
+      "departure": "19:45",
+      "return_arrival": "22:45",
+      "fare_cop": {
+        "legado": 40000,
+        "lujo": 45000
+      }
+    },
+    {
+      "id": "pazdelrio-completo",
+      "name": "Circuito completo",
+      "operator": "Fundación Acerías Paz del Río",
+      "source": "pazdelrio",
+      "start": "2026-12-08",
+      "end": "2027-01-10",
+      "weekdays": [
+        1,
+        4
+      ],
+      "exclude": [
+        "2026-12-25",
+        "2027-01-01"
+      ],
+      "stops": [
+        "Nazareth (Nobsa)",
+        "Paz de Río",
+        "Corrales",
+        "Nazareth (Nobsa)"
+      ],
+      "departure": "16:30",
+      "return_arrival": "22:15",
+      "fare_cop": {
+        "legado": 50000,
+        "lujo": 55000
+      }
+    },
+    {
+      "id": "pazdelrio-tarde",
+      "name": "Se ilumina Corrales",
+      "operator": "Fundación Acerías Paz del Río",
+      "source": "pazdelrio",
+      "start": "2026-12-16",
+      "end": "2027-01-10",
+      "weekdays": [
+        0,
+        2,
+        3,
+        5,
+        6
+      ],
+      "exclude": [
+        "2026-12-25",
+        "2027-01-01"
+      ],
+      "stops": [
+        "Nazareth (Nobsa)",
+        "Corrales",
+        "Nazareth (Nobsa)"
+      ],
+      "departure": "16:30",
+      "return_arrival": "19:15",
+      "fare_cop": {
+        "legado": 40000,
+        "lujo": 45000
+      }
+    }
+  ]
+}
