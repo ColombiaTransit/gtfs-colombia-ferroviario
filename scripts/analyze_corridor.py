@@ -4,6 +4,7 @@ No station or track is treated as evidence of actual passenger operation.
 import argparse
 import csv
 import json
+import time
 import math
 import os
 import re
@@ -47,9 +48,18 @@ def overpass():
     nwr["place"~"^(hamlet|village|town|locality|neighbourhood|suburb)$"]["name"]({b});
     );out body geom;'''
     req=Request(endpoint,data=urlencode({"data":q}).encode(),headers={"User-Agent":"ColombiaTransit-rail-research"})
-    try:
-        with urlopen(req,timeout=300) as r: return json.load(r)
-    except Exception as e: raise SystemExit("Overpass failed: "+type(e).__name__) from None
+    last_error=None
+    for attempt in range(3):
+        try:
+            with urlopen(req,timeout=90) as r: data=json.load(r)
+            if not isinstance(data.get("elements"),list) or not data["elements"]:
+                raise ValueError("Empty Overpass response")
+            return data
+        except Exception as e:
+            last_error=e
+            print("Overpass attempt",attempt+1,"failed:",type(e).__name__)
+            if attempt<2: time.sleep(2**attempt)
+    raise SystemExit("Overpass failed: "+type(last_error).__name__) from None
 
 def main():
     parser=argparse.ArgumentParser()

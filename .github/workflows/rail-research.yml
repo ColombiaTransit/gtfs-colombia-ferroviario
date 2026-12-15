@@ -13,6 +13,7 @@ on:
       - '.github/workflows/rail-research.yml'
 permissions:
   contents: read
+  actions: read
 jobs:
   import:
     runs-on: ubuntu-latest
@@ -41,7 +42,27 @@ jobs:
       - name: Match stations and reconstruct rail corridors
         env:
           OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
-        run: python scripts/analyze_corridor.py
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python scripts/analyze_corridor.py; then
+            echo "Live Overpass source from this run" > out/corridor/osm_source.txt
+          else
+            artifact=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&name=coopsercol-corridor-review" --jq '.artifacts[] | select(.expired == false and .name == "coopsercol-corridor-review") | [.workflow_run.id,.created_at] | @tsv' | sort -k2,2r)
+            found=0
+            while IFS=$'\t' read -r run created; do
+              [ -n "$run" ] || continue
+              [ "$run" != "$GITHUB_RUN_ID" ] || continue
+              [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .conclusion)" = success ] || continue
+              rm -rf out/osm_fallback
+              if gh run download "$run" --repo "$GITHUB_REPOSITORY" -n coopsercol-corridor-review -D out/osm_fallback && [ -s out/osm_fallback/osm_snapshot.json ]; then
+                python scripts/analyze_corridor.py --osm-json out/osm_fallback/osm_snapshot.json
+                printf 'Fallback OSM snapshot from successful run %s, artifact created %s\n' "$run" "$created" | tee out/corridor/osm_source.txt
+                found=1
+                break
+              fi
+            done <<< "$artifact"
+            [ "$found" = 1 ] || { echo "No usable previous OSM snapshot"; exit 1; }
+          fi
       - name: Locate official PK references and local kilometer search intervals
         run: python scripts/locate_rail_pk.py
       - name: Search official IGAC geographic names near historical stops
@@ -56,6 +77,8 @@ jobs:
           if python scripts/find_dane_school_locations.py; then echo success > out/corridor/dane_status.txt; else echo failed > out/corridor/dane_status.txt; exit 1; fi
       - name: Project northern locality clues
         run: python scripts/project_north_clues.py
+      - name: Reconstruct northern historical corridor and review missing stops
+        run: python scripts/review_northern_route.py
       - name: Build archived southern stopping pattern
         run: python scripts/build_historical_scenario.py
       - name: Build research-only endpoint GTFS
