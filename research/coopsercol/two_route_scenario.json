@@ -4,7 +4,7 @@
   "archive_artifact": 16858529740,
   "operation_source": "https://www.datos.gov.co/Transporte/Tr-fico-de-pasajeros-y-carga-f-rreo-en-Colombia/7atu-2b28",
   "operation_data_through": "2026-06-30",
-  "calendar": "daily hypothetical three-month window; no observed holiday exceptions or current departure confirmation",
+  "calendar": "Default daily planning hypothesis; optional separate recurring zero-passenger holiday sensitivity scenario; neither is a confirmed service calendar.",
   "stop_basis": "2017 UIS patterns, reconstructed approximate points; shared Carare point canonical on longer geometry",
   "service_assumption": "distinct short-turn service inferred from historical schedules and current municipal OD evidence, not proven by OD records alone",
   "routes": [
@@ -17,10 +17,18 @@
         780
       ],
       "duration_minutes": [
+        240,
+        240
+      ],
+      "basis": "Departures 05:00/13:00 historically supported by Caracol 2021 and July 2023 journey report; duration approximately four hours from Vanguardia's Jan 2021 launch report, consistent with Rome2Rio estimates.",
+      "duration_range_minutes": [
+        195,
+        249
+      ],
+      "historical_duration_minutes": [
         210,
         210
-      ],
-      "basis": "UIS 2017; historic 05:00/13:00; 210 min historic duration"
+      ]
     },
     {
       "id": "R02",
@@ -31,10 +39,18 @@
         300
       ],
       "duration_minutes": [
-        180,
+        145,
+        145
+      ],
+      "basis": "Historical 14:00/05:00 departures retained; provisional 145 min in both directions rounded upward to five minutes from Rome2Rio 141/142 min estimates, supported as an order of magnitude by terminal study 130 min outbound; no current operator confirmation.",
+      "duration_range_minutes": [
+        130,
         180
       ],
-      "basis": "UIS 2017; historic 14:00/05:00; 180 min historic duration; return next day"
+      "historical_duration_minutes": [
+        180,
+        180
+      ]
     }
   ],
   "alternative_evidence": [
@@ -55,14 +71,54 @@
       "source": "https://www.lasillavacia.com/red-de-expertos/red-santandereana/un-mini-tren-para-el-magdalena-medio-santandereano/",
       "date": "2020-09-04",
       "detail": "Historical daily connections to Puerto Parra and Puerto Berrío described separately."
+    },
+    {
+      "source": "https://www.vanguardia.com/santander/barrancabermeja/2021/01/09/arranco-el-ferrobus-entre-barrancabermeja-y-puerto-berrio/",
+      "date": "2021-01-09",
+      "detail": "Launch report quotes operator representatives and reports two daily one-way trips, approximately four hours each, return at 13:00; opening day departure near 06:00."
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=RfoFZ0cnN00",
+      "date": "2023-07-09 journey",
+      "detail": "Reports daily 05:00/13:00 departures; not current verification."
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=qzGmievYXng",
+      "date": "2021-01",
+      "detail": "Launch report identifies Puerto Parra as an intermediate stop on the longer route."
+    },
+    {
+      "source": "https://www.vanguardia.com/opinion/columnistas/2026/10/07/la-otra-cara-del-tren/",
+      "date": "2026-10-07",
+      "detail": "Eyewitness describes three daily frequencies across both destinations, without identifying direction, timings or whether frequencies are round trips. Does not verify four one-way trips."
     }
   ],
   "limitations": [
     "No current fare confirmed.",
     "No separate current vehicle assignment or exact operating permit verified.",
     "Zero-passenger days do not prove cancellations.",
-    "Do not publish or include in GTFS merger until reviewed."
+    "Do not publish or include in GTFS merger until reviewed.",
+    "October 2026 eyewitness mentions three daily frequencies with undefined counting method; four one-way hypothetical trips remain unverified.",
+    "Uniform distance interpolation does not model actual dwell, speed limits or freight conflicts."
   ],
   "geometry_snapshot": "research/coopsercol/southern_geometry.json",
-  "holiday_evidence": "Both destinations report zero passengers on January 1, Holy Thursday and Good Friday in 2023–2026. Other holiday and non-holiday zero days also occur. No cancellation is assumed; the scenario remains daily."
+  "holiday_evidence": "Zero reported passengers for both ODs on Jan 1, Holy Thursday and Good Friday in 2023–2026 and Dec 25 in 2023–2025. The separate recurring-zero-holidays scenario excludes these four dates annually as sensitivity analysis only. Default remains daily.",
+  "holiday_policy": {
+    "alternative": "recurring-zero-holidays",
+    "fixed_month_days": [
+      [
+        1,
+        1
+      ],
+      [
+        12,
+        25
+      ]
+    ],
+    "easter_offsets_days": [
+      -3,
+      -2
+    ],
+    "evidence": "Supertransporte source through 2026-06-30; repeated zero counts do not confirm cancellations"
+  }
 }

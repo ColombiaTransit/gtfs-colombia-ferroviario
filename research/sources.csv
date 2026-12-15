@@ -61,3 +61,5 @@ terminal_design_2019,Terminal design study,2019 approximate,https://es.scribd.co
 rome2rio_parra_out,Rome2Rio,,https://www.rome2rio.com/es/s/Barrancabermeja/Puerto-Parra,daily connection and 141-minute duration without exact departure,secondary_unverified_timetable
 rome2rio_parra_back,Rome2Rio,,https://www.rome2rio.com/es/s/Puerto-Parra/Barrancabermeja,daily connection and 142-minute duration without exact departure,secondary_unverified_timetable
 lasilla_2020,La Silla Vacia,2020-09-04,https://www.lasillavacia.com/red-de-expertos/red-santandereana/un-mini-tren-para-el-magdalena-medio-santandereano/,historical daily destinations Puerto Parra and Puerto Berrio,secondary_historical
+vanguardia_launch_2021,Vanguardia,2021-01-09,https://www.vanguardia.com/santander/barrancabermeja/2021/01/09/arranco-el-ferrobus-entre-barrancabermeja-y-puerto-berrio/,launch report approximately 240 minutes each way and 13:00 return,historical_report
+launch_video_parra_2021,Regional news video,2021-01,https://www.youtube.com/watch?v=qzGmievYXng,launch report identifies Puerto Parra as intermediate stop,historical_secondary
