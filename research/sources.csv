@@ -20,3 +20,5 @@ eltransporte_2026,El Transporte,2026-05,https://eltransporte.com/ferrobus-boyaca
 osm_berrio_building,OpenStreetMap,,https://www.openstreetmap.org/way/617596895,historic station building geographic anchor only,reference
 osm_san_rafael_town,OpenStreetMap,,https://www.openstreetmap.org/node/703523760,town centre geographic anchor only,reference
 gazetteer_santander,Viajesur,,https://www.viajesur.com/col/mapa-departamento-santander.php?pageNum_Recordset1=0&totalRows_Recordset1=2123,historical station locations Cuatro Bocas and Vizcaina,secondary
+uis_2017,Universidad Industrial de Santander,2017,https://noesis.uis.edu.co/server/api/core/bitstreams/8118d1a3-9e77-4468-b61d-574b642d6ac8/content,primary workplace study pages 25–26 ordered stop patterns and timetable,historical
+vanguardia_2026,Vanguardia,2026-10-07,https://www.vanguardia.com/opinion/columnistas/2026/10/07/la-otra-cara-del-tren/,eyewitness account of ongoing daily service and three frequencies,secondary_recent

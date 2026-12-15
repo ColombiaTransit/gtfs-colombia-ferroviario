@@ -5,3 +5,13 @@ Barrancabermeja,Puerto Berrío,06:00,daily,digame_2021,2021-01,conflicting_histo
 Puerto Berrío,Barrancabermeja,14:00,daily,digame_2021,2021-01,conflicting_historical
 Barrancabermeja,Puerto Berrío,05:00,daily,video_2023,2023-07-09,historical_secondary
 Puerto Berrío,Barrancabermeja,13:00,daily,video_2023,2023-07-09,historical_secondary
+Barrancabermeja,García Cadena,06:00,daily,uis_2017,2017,historical
+Barrancabermeja,García Cadena,11:30,daily,uis_2017,2017,historical
+Barrancabermeja,García Cadena,17:00,daily,uis_2017,2017,historical
+García Cadena,Barrancabermeja,07:00,daily,uis_2017,2017,historical
+García Cadena,Barrancabermeja,12:30,daily,uis_2017,2017,historical
+García Cadena,Barrancabermeja,18:00,daily,uis_2017,2017,historical
+Barrancabermeja,Puerto Berrío,05:00,daily,uis_2017,2017,historical
+Puerto Berrío,Barrancabermeja,13:00,daily,uis_2017,2017,historical
+Barrancabermeja,Carare,14:00,daily,uis_2017,2017,historical
+Carare,Barrancabermeja,05:00,daily,uis_2017,2017,historical_next_day_return
