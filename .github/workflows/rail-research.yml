@@ -58,12 +58,6 @@ jobs:
         run: python scripts/project_north_clues.py
       - name: Build archived southern stopping pattern
         run: python scripts/build_historical_scenario.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coopsercol-historical-scenario
-          path: out/historical_scenario/
-          if-no-files-found: warn
       - name: Build research-only endpoint GTFS
         run: python scripts/build_coopsercol_candidate.py
       - uses: actions/setup-java@v4
@@ -85,6 +79,29 @@ jobs:
           print("Validator:",[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
           if errors: raise SystemExit("Candidate has validation errors")
           PY
+      - name: Validate archived historical scenarios separately
+        run: |
+          for feed in out/historical_scenario/*.gtfs.zip; do
+            name="$(basename "$feed" .gtfs.zip)"
+            java -jar validator.jar -i "$feed" -o "out/historical_scenario/validation/$name"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          reports=list(Path("out/historical_scenario/validation").glob("*/report.json"))
+          assert len(reports)==2, reports
+          for p in reports:
+              notices=json.loads(p.read_text()).get("notices",[])
+              print("Historical validator",p.parent.name,[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
+              errors=[n for n in notices if n.get("severity")=="ERROR"]
+              if errors: raise SystemExit("Historical scenario has errors: "+p.parent.name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coopsercol-historical-scenario
+          path: out/historical_scenario/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

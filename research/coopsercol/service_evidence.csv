@@ -1,0 +1,7 @@
+route,source_id,reference_year,evidence_type,detail,current_timetable
+Barrancabermeja–Puerto Berrío,upit_mes_2026,2026,official_operating_corridor,UPIT page 173,not_given
+Barrancabermeja–Puerto Berrío,redmas_2026,2026,secondary_operating_report,describes existing service,not_given
+Barrancabermeja–Puerto Berrío,vanguardia_2026,2026,eyewitness,three frequencies mentioned without route-specific times,not_given
+Barrancabermeja–García Cadena,uis_2017,2017,historical_schedule,three daily round trips,not_current
+Barrancabermeja–García Cadena,ani_frequencies_2019,2019,historical_frequency,two daily frequencies,not_current
+Barrancabermeja–Carare,uis_2017,2017,historical_schedule,one daily round trip,not_current
