@@ -44,6 +44,8 @@ jobs:
         run: python scripts/analyze_corridor.py
       - name: Locate official PK references and local kilometer search intervals
         run: python scripts/locate_rail_pk.py
+      - name: Search official IGAC geographic names near historical stops
+        run: python scripts/find_igac_toponyms.py
       - name: Build research-only endpoint GTFS
         run: python scripts/build_coopsercol_candidate.py
       - uses: actions/setup-java@v4
