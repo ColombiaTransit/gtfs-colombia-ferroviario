@@ -6,12 +6,14 @@ on:
       - '.github/workflows/seasonal-rail-release.yml'
       - 'scripts/build_tourist_rail.py'
       - 'research/tourist_rail/services_2026.json'
+      - 'research/tourist_rail/seasonal_shapes_2026.geojson'
   push:
     branches: [main]
     paths:
       - '.github/workflows/seasonal-rail-release.yml'
       - 'scripts/build_tourist_rail.py'
       - 'research/tourist_rail/services_2026.json'
+      - 'research/tourist_rail/seasonal_shapes_2026.geojson'
   workflow_dispatch:
 
 permissions:
@@ -34,12 +36,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Build both seasonal feeds
-        env:
-          OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL }}
+      - name: Build both seasonal feeds from reviewed rail shapes
         run: |
           python -m pip install 'networkx>=3,<4' 'shapely>=2,<3' holidays
-          python scripts/build_tourist_rail.py --service navidad-boyaca --service navidad-bogota
+          python scripts/build_tourist_rail.py --service navidad-boyaca --service navidad-bogota \
+            --shape-snapshot research/tourist_rail/seasonal_shapes_2026.geojson
       - name: Validate with MobilityData 8.0.1
         run: |
           curl -fL --retry 3 -o validator.jar https://github.com/MobilityData/gtfs-validator/releases/download/v8.0.1/gtfs-validator-8.0.1-cli.jar
