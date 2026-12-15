@@ -54,6 +54,16 @@ jobs:
         continue-on-error: true
         run: |
           if python scripts/find_dane_school_locations.py; then echo success > out/corridor/dane_status.txt; else echo failed > out/corridor/dane_status.txt; exit 1; fi
+      - name: Project northern locality clues
+        run: python scripts/project_north_clues.py
+      - name: Build archived southern stopping pattern
+        run: python scripts/build_historical_scenario.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coopsercol-historical-scenario
+          path: out/historical_scenario/
+          if-no-files-found: warn
       - name: Build research-only endpoint GTFS
         run: python scripts/build_coopsercol_candidate.py
       - uses: actions/setup-java@v4
