@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'scripts/build_two_route_scenario.py'
+      - 'scripts/scenario_calendar.py'
+      - 'scripts/test_scenario_calendar.py'
       - 'scripts/check_two_route_quality.py'
       - 'scripts/export_southern_geometry.py'
       - 'research/coopsercol/southern_geometry.json'
@@ -13,6 +15,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/build_two_route_scenario.py'
+      - 'scripts/scenario_calendar.py'
+      - 'scripts/test_scenario_calendar.py'
       - 'scripts/check_two_route_quality.py'
       - 'scripts/export_southern_geometry.py'
       - 'research/coopsercol/southern_geometry.json'
@@ -29,10 +33,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build common-stop two-route hypothesis
-        run: python scripts/build_two_route_scenario.py
-      - name: Check geometry, shared stop order and estimated times
-        run: python scripts/check_two_route_quality.py
+      - name: Install calendar dependencies and test recurring holiday rules
+        run: |
+          pip install 'holidays>=0.60,<1' 'python-dateutil>=2.9,<3'
+          python scripts/test_scenario_calendar.py
+      - name: Build daily and holiday sensitivity hypotheses
+        run: |
+          python scripts/build_two_route_scenario.py
+          python scripts/build_two_route_scenario.py --calendar-policy recurring-zero-holidays --out out/holiday_scenario
+      - name: Check geometry, shared stop order, timetable and calendar
+        run: |
+          python scripts/check_two_route_quality.py
+          python scripts/check_two_route_quality.py out/holiday_scenario
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -42,17 +54,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download --repo MobilityData/gtfs-validator --pattern '*-cli.jar' --output validator.jar
-          java -jar validator.jar -i out/two_route_scenario/COOPSERCOL_TWO_ROUTE_HYPOTHESIS.gtfs.zip -o out/two_route_scenario/validation
+          for dir in out/two_route_scenario out/holiday_scenario; do
+            java -jar validator.jar -i "$dir/COOPSERCOL_TWO_ROUTE_HYPOTHESIS.gtfs.zip" -o "$dir/validation"
+          done
           python - <<'PY'
           import json
           from pathlib import Path
-          notices=json.loads(Path("out/two_route_scenario/validation/report.json").read_text()).get("notices",[])
-          print("Scenario validator",[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
-          assert not any(n.get("severity")=="ERROR" for n in notices)
+          for directory in ("two_route_scenario","holiday_scenario"):
+              notices=json.loads(Path(f"out/{directory}/validation/report.json").read_text()).get("notices",[])
+              print("Scenario validator",directory,[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
+              assert not any(n.get("severity")=="ERROR" for n in notices)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coopsercol-two-route-hypothesis-not-for-publication
           path: out/two_route_scenario/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coopsercol-holiday-sensitivity-not-for-publication
+          path: out/holiday_scenario/
           if-no-files-found: warn

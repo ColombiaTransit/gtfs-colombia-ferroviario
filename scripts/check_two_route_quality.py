@@ -2,7 +2,8 @@
 import csv,io,json,math,sys,zipfile
 from pathlib import Path
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime,date
+from scenario_calendar import recurring_zero_dates
 ROOT=Path(__file__).resolve().parents[1]
 def read(z,n):return list(csv.DictReader(io.StringIO(z.read(n).decode("utf-8-sig"))))
 def xy(lat,lon):return float(lon)*110490,float(lat)*110574
@@ -15,6 +16,8 @@ def sec(t):
 def main():
     out=Path(sys.argv[1] if len(sys.argv)>1 else "out/two_route_scenario")
     snap=json.loads((ROOT/"research/coopsercol/southern_geometry.json").read_text())
+    scenario=json.loads((out/"scenario_evidence.json").read_text())
+    spec={r["id"]:r for r in scenario["routes"]}
     with zipfile.ZipFile(out/"COOPSERCOL_TWO_ROUTE_HYPOTHESIS.gtfs.zip") as z:
         stops={r["stop_id"]:r for r in read(z,"stops.txt")}
         trips={r["trip_id"]:r for r in read(z,"trips.txt")}
@@ -25,6 +28,10 @@ def main():
         cal=read(z,"calendar.txt")
         assert len(routes)==2 and len(stops)==16 and len(trips)==4 and len(cal)==1
         assert all(cal[0][d]=="1" for d in ("monday","tuesday","wednesday","thursday","friday","saturday","sunday"))
+        expected_exceptions=recurring_zero_dates(datetime.strptime(cal[0]["start_date"],"%Y%m%d").date(),datetime.strptime(cal[0]["end_date"],"%Y%m%d").date(),scenario["holiday_policy"])
+        actual=read(z,"calendar_dates.txt") if "calendar_dates.txt" in z.namelist() else []
+        assert all(r["exception_type"]=="2" and r["service_id"]==cal[0]["service_id"] for r in actual)
+        assert [r["date"] for r in actual]==([d.strftime("%Y%m%d") for d in expected_exceptions] if scenario["selected_calendar_policy"]=="recurring-zero-holidays" else [])
         order=[r["stop_id"] for r in snap["stops"]]
         qa=[]
         for tid,t in trips.items():
@@ -33,6 +40,9 @@ def main():
             expected=order if t["route_id"]=="R01" else order[:10]
             if t["direction_id"]=="1":expected=expected[::-1]
             assert [r["stop_id"] for r in rows]==expected
+            direction=int(t["direction_id"])
+            assert sec(rows[0]["departure_time"])==60*spec[t["route_id"]]["departure_minutes"][direction]
+            assert sec(rows[-1]["arrival_time"])-sec(rows[0]["departure_time"])==60*spec[t["route_id"]]["duration_minutes"][direction]
             ds=[float(r["shape_dist_traveled"]) for r in rows];sd=[float(r["shape_dist_traveled"]) for r in shp]
             assert ds[0]==sd[0]==0 and abs(ds[-1]-sd[-1])<.01
             assert all(b>a for a,b in zip(ds,ds[1:])) and all(b>a for a,b in zip(sd,sd[1:]))
@@ -44,7 +54,7 @@ def main():
                 st=stops[r["stop_id"]];p=xy(st["stop_lat"],st["stop_lon"])
                 offset=min(segment_distance(p,a,b) for a,b in zip(coords,coords[1:]))
                 assert offset<10,(tid,r["stop_id"],offset)
-                qa.append({"trip_id":tid,"stop_id":r["stop_id"],"sequence":r["stop_sequence"],"shape_offset_m":round(offset,3),"time_quality":"historical_interpolation_not_verified"})
+                qa.append({"trip_id":tid,"stop_id":r["stop_id"],"sequence":r["stop_sequence"],"shape_offset_m":round(offset,3),"time_quality":"estimated_interpolation_not_verified"})
         assert {k for k in trips}=={"R01-0","R01-1","R02-0","R02-1"}
     with (out/"stop_trip_quality.csv").open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(qa[0]));w.writeheader();w.writerows(qa)
