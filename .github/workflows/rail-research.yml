@@ -56,6 +56,8 @@ jobs:
           if python scripts/find_dane_school_locations.py; then echo success > out/corridor/dane_status.txt; else echo failed > out/corridor/dane_status.txt; exit 1; fi
       - name: Project northern locality clues
         run: python scripts/project_north_clues.py
+      - name: Reconstruct northern historical corridor and review missing stops
+        run: python scripts/review_northern_route.py
       - name: Build archived southern stopping pattern
         run: python scripts/build_historical_scenario.py
       - name: Build research-only endpoint GTFS
