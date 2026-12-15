@@ -56,3 +56,4 @@ cnmh_dane_veredas,CNMH/DANE,,https://serviciosgiscnmh.centrodememoriahistorica.g
 cnmh_dane_centros,CNMH/DANE,,https://serviciosgiscnmh.centrodememoriahistorica.gov.co/agccnmh/rest/services/EntidadPolitica/Referencia_DANE/FeatureServer/0,named settlement points,metadata_verified
 geonames_astillero,GeoNames,,https://www.geonames.org/3684957/el-astillero.html,settlement 7.19811 -73.81137; relation to El Rodeo stop unverified,locality_lead
 dane_sise_integrated,DANE,,https://geoportal.dane.gov.co/mparcgis/rest/services/INDICADORES_DE_EDUCACION/Serv_CapasIntegradasSedesEducativas_SISE/MapServer/325,school layer metadata; no school coordinate obtained,metadata_only
+super_rail_od,Supertransporte,2026-11-01,https://www.datos.gov.co/Transporte/Tr-fico-de-pasajeros-y-carga-f-rreo-en-Colombia/7atu-2b28,monthly public railway operations dataset since 2018; municipal OD and passenger counts,download_verified_5691_records
