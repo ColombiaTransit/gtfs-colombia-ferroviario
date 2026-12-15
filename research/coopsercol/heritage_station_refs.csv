@@ -1,0 +1,5 @@
+station_id,station_name,cadastral_reference,source_id,coordinate_status
+penjamo,Estación del Ferrocarril Pénjamo,000100050002000,pot_barranca_2022,parcel_geometry_not_retrieved
+cuatro-bocas,Estación del Ferrocarril Cuatro Bocas,000200010001000,pot_barranca_2022,parcel_geometry_not_retrieved
+cuatro-bocas,Estación del Ferrocarril Cuatro Bocas,000100010002000,pot_barranca_2022,parcel_geometry_not_retrieved
+barrancabermeja,Estación del Ferrocarril Barrancabermeja,010501440001000,pot_barranca_2022,parcel_geometry_not_retrieved
