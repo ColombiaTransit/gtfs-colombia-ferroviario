@@ -1,0 +1,58 @@
+name: COOPSERCOL two-route scenario
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/build_two_route_scenario.py'
+      - 'research/coopsercol/two_route_scenario.json'
+      - '.github/workflows/two-route-scenario.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_two_route_scenario.py'
+      - 'research/coopsercol/two_route_scenario.json'
+      - '.github/workflows/two-route-scenario.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scenario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch explicitly selected validated archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49499203859 --repo "$GITHUB_REPOSITORY" -n coopsercol-historical-scenario -D out/archive
+          test -s out/archive/COOPSERCOL_2017_HISTORICAL_SCENARIO.gtfs.zip
+          test -s out/archive/COOPSERCOL_2017_CARARE_HISTORICAL.gtfs.zip
+      - name: Build common-stop two-route hypothesis
+        run: python scripts/build_two_route_scenario.py --archive out/archive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate scenario
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo MobilityData/gtfs-validator --pattern '*-cli.jar' --output validator.jar
+          java -jar validator.jar -i out/two_route_scenario/COOPSERCOL_TWO_ROUTE_HYPOTHESIS.gtfs.zip -o out/two_route_scenario/validation
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          notices=json.loads(Path("out/two_route_scenario/validation/report.json").read_text()).get("notices",[])
+          print("Scenario validator",[(n.get("code"),n.get("severity"),n.get("totalNotices")) for n in notices])
+          assert not any(n.get("severity")=="ERROR" for n in notices)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coopsercol-two-route-hypothesis-not-for-publication
+          path: out/two_route_scenario/
+          if-no-files-found: warn
