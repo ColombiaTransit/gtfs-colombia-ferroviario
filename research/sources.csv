@@ -22,3 +22,9 @@ osm_san_rafael_town,OpenStreetMap,,https://www.openstreetmap.org/node/703523760,
 gazetteer_santander,Viajesur,,https://www.viajesur.com/col/mapa-departamento-santander.php?pageNum_Recordset1=0&totalRows_Recordset1=2123,historical station locations Cuatro Bocas and Vizcaina,secondary
 uis_2017,Universidad Industrial de Santander,2017,https://noesis.uis.edu.co/server/api/core/bitstreams/8118d1a3-9e77-4468-b61d-574b642d6ac8/content,primary workplace study pages 25–26 ordered stop patterns and timetable,historical
 vanguardia_2026,Vanguardia,2026-10-07,https://www.vanguardia.com/opinion/columnistas/2026/10/07/la-otra-cara-del-tren/,eyewitness account of ongoing daily service and three frequencies,secondary_recent
+ani_tech_stations,ANI,2024,https://www.ani.gov.co/documents/20117/449709/209.-apendice-tecnico-1-cm.pdf,technical appendix tables 4 and 5 station and siding chainage,verified
+ani_tech_bridges,ANI,2025,https://www.ani.gov.co/sites/default/files/hiring/27025/396/anexo_4-a_apendice_tecnico_dorada_vf.pdf,bridge chainage first support pp 26–27,verified
+dnp_2015_corridor,DNP,2015,https://spi.dnp.gov.co/App_Themes/SeguimientoProyectos/ResumenEjecutivo/0027034810000.pdf,12 historical routes and Opón Puerto Olaya among served area,historical
+elmundo_2017,El Mundo,2017,https://www.elmundo.com/noticia/Los-rieles-no-se-paralizan-porque-no-haya-ferrocarril/346393,KM32 locality and school motomesa service distinct from public rail,historical
+puerto_parra_plan,Puerto Parra,2020,https://www.scribd.com/document/768680398/Pdt-Puerto-Parra-2024-2027,document body contains 2020–2023 plan and historical COOSEMULFER departures 07 and 16,secondary_historical_not_current
+llanito_acueducto,Alcaldia Barrancabermeja,,https://www.barrancabermeja.gov.co/publicaciones/3102/alcaldia-avanza-en-la-gestion-para-hacer-realidad-la-segunda-fase-del-acueducto-en-el-llanito/,confirms Campo Gala Pénjamo and El Rodeo localities not boarding locations,verified

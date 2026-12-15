@@ -1,0 +1,16 @@
+station_id,pk_km,kind,source_id,notes
+grecia,327.675,station,ani_tech_stations,operativa
+san-juan,354.148,station,ani_tech_stations,operativa
+carare,376.571,station,ani_tech_stations,operativa
+montoyas,390.050,station,ani_tech_stations,building in poor condition
+opon,404.203,bridge,ani_tech_bridges,bridge first support not boarding point
+pullpapel,406.864,station,ani_tech_stations,operativa
+vizcaina,418.000,station,ani_tech_stations,ruin
+la-colorada,423.895,bridge,ani_tech_bridges,bridge first support not boarding point
+cuatro-bocas,430.498,siding,ani_tech_stations,siding start not boarding point
+barrancabermeja,441.932,station,ani_tech_stations,operativa
+cano-jeringa,460.056,bridge,ani_tech_bridges,bridge first support not boarding point
+sogamoso,465.530,station,ani_tech_stations,building occupied
+garcia-cadena,472.225,station,ani_tech_stations,operativa
+eloy-valenzuela,501.963,station,ani_tech_stations,ruin
+san-rafael,516.490,station,ani_tech_stations,operativa
