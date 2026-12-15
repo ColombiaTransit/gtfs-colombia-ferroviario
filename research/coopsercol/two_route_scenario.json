@@ -1,0 +1,66 @@
+{
+  "status": "research_only_not_verified_not_for_publication",
+  "archive_run": 49499203859,
+  "archive_artifact": 16858529740,
+  "operation_source": "https://www.datos.gov.co/Transporte/Tr-fico-de-pasajeros-y-carga-f-rreo-en-Colombia/7atu-2b28",
+  "operation_data_through": "2026-06-30",
+  "calendar": "daily hypothetical three-month window; no observed holiday exceptions or current departure confirmation",
+  "stop_basis": "2017 UIS patterns, reconstructed approximate points; shared Carare point canonical on longer geometry",
+  "service_assumption": "distinct short-turn service inferred from historical schedules and current municipal OD evidence, not proven by OD records alone",
+  "routes": [
+    {
+      "id": "R01",
+      "short_name": "Ferrobús",
+      "name": "Barrancabermeja – Puerto Berrío",
+      "departure_minutes": [
+        300,
+        780
+      ],
+      "duration_minutes": [
+        210,
+        210
+      ],
+      "basis": "UIS 2017; historic 05:00/13:00; 210 min historic duration"
+    },
+    {
+      "id": "R02",
+      "short_name": "Ferrobús",
+      "name": "Barrancabermeja – Puerto Parra (Carare)",
+      "departure_minutes": [
+        840,
+        300
+      ],
+      "duration_minutes": [
+        180,
+        180
+      ],
+      "basis": "UIS 2017; historic 14:00/05:00; 180 min historic duration; return next day"
+    }
+  ],
+  "alternative_evidence": [
+    {
+      "source": "https://es.scribd.com/document/965305370/TERMINAL-BARRANCABERMEJA",
+      "date": "circa 2019, publication date not independently verified",
+      "detail": "Section 2.2.7 lists separate Puerto Parra departure 14:00 and 130 min travel time; Puerto Berrío 05:00 and return 13:00."
+    },
+    {
+      "source": "https://www.rome2rio.com/es/s/Barrancabermeja/Puerto-Parra",
+      "detail": "One daily service, 141 min; exact departure not given."
+    },
+    {
+      "source": "https://www.rome2rio.com/es/s/Puerto-Parra/Barrancabermeja",
+      "detail": "One daily service, 142 min; exact departure not given."
+    },
+    {
+      "source": "https://www.lasillavacia.com/red-de-expertos/red-santandereana/un-mini-tren-para-el-magdalena-medio-santandereano/",
+      "date": "2020-09-04",
+      "detail": "Historical daily connections to Puerto Parra and Puerto Berrío described separately."
+    }
+  ],
+  "limitations": [
+    "No current fare confirmed.",
+    "No separate current vehicle assignment or exact operating permit verified.",
+    "Zero-passenger days do not prove cancellations.",
+    "Do not publish or include in GTFS merger until reviewed."
+  ]
+}
