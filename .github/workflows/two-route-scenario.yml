@@ -20,7 +20,6 @@ on:
       - '.github/workflows/two-route-scenario.yml'
 permissions:
   contents: read
-  actions: read
 jobs:
   scenario:
     runs-on: ubuntu-latest
@@ -30,15 +29,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Bootstrap reviewed geometry snapshot (one-time)
-        if: ${{ hashFiles('research/coopsercol/southern_geometry.json') == '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download 49499203859 --repo "$GITHUB_REPOSITORY" -n coopsercol-historical-scenario -D out/archive
-          test -s out/archive/COOPSERCOL_2017_HISTORICAL_SCENARIO.gtfs.zip
-          test -s out/archive/COOPSERCOL_2017_CARARE_HISTORICAL.gtfs.zip
-          python scripts/export_southern_geometry.py --archive out/archive --out research/coopsercol/southern_geometry.json --emit
       - name: Build common-stop two-route hypothesis
         run: python scripts/build_two_route_scenario.py
       - name: Check geometry, shared stop order and estimated times
