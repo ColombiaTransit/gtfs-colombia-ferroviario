@@ -1,0 +1,11 @@
+label,source,kind,reference,source_lon,source_lat,distance_km,offset_m,rail_lon,rail_lat,search_intervals,status
+"Rancho Nuevo restaurant","restaurantguru_map","business","Restaurant Guru map link","-73.8455478","7.096038","3.516","150.4","-73.8469033","7.0959111","","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/1373698427","-73.8555412","7.1089043","5.297","0","-73.8555412","7.1089043","represa","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/2062822219","-73.8566596","7.1136121","5.86","0","-73.8566596","7.1136121","represa","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/7593306055","-73.8541317","7.1201306","6.633","0","-73.8541317","7.1201306","rancho-nuevo","landmark_not_confirmed_stop"
+"Pénjamo alternate gazetteer","penjamo_geonames_alt","locality","Gazetteer locality","-73.84083","7.14278","9.901","506.7","-73.8362806","7.1422043","el-rodeo","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/7592891563","-73.8327893","7.1505315","10.923","0","-73.8327893","7.1505315","el-rodeo","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/7593386351","-73.8241707","7.1623441","12.641","0","-73.8241707","7.1623441","el-rodeo","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/12779743301","-73.8200349","7.1709016","13.696","0","-73.8200349","7.1709016","el-rodeo","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/7593324893","-73.813751","7.1858655","15.502","0","-73.813751","7.1858655","el-rodeo","landmark_not_confirmed_stop"
+"level_crossing","OSM","mapped_level_crossing","node/7593304611","-73.8073014","7.1957612","16.808","0","-73.8073014","7.1957612","el-rodeo","landmark_not_confirmed_stop"
